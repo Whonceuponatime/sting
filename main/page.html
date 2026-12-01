@@ -5,97 +5,143 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STING</title>
 <style>
-:root{--bg:#f3f4f1;--card:#fff;--fg:#1a1d1b;--mut:#59605c;--line:#dfe2dd;--chip:#e9ece7;
---go:#1a7f37;--mid:#9a6700;--stop:#b42318;--calm:#3d5a80}
-@media(prefers-color-scheme:dark){:root{--bg:#121513;--card:#1c201d;--fg:#eef1ec;--mut:#a3aca5;
---line:#303631;--chip:#2a302b;--go:#217a3d;--mid:#8f6300;--stop:#c4382a;--calm:#4a6d9a}}
+:root{--bg:#edf1f6;--card:#fff;--fg:#13203a;--mut:#56627a;--line:#e3e9f1;--chip:#fff;
+--good:#0f7a52;--warn:#b85c00;--bad:#c0272d;--calm:#2f5b9c;--none:#69758a;
+--good2:#0a5a4a;--warn2:#93400a;--bad2:#8c1438;--calm2:#1f3a78;
+--goodk:#0b6b47;--warnk:#964a00;--badk:#b01f27;--nonek:#56627a;
+--goodt:#e0f3ea;--warnt:#fdeedb;--badt:#fde6e6;--nonet:#eef1f6;
+--sh:0 1px 2px rgba(19,32,58,.05),0 6px 20px rgba(19,32,58,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#151e30;--fg:#edf2fa;--mut:#9dabc2;--line:#243049;--chip:#151e30;
+--good:#128058;--warn:#b86000;--bad:#c9353a;--calm:#3562a6;--none:#56627a;
+--goodk:#58d3a0;--warnk:#f5a94f;--badk:#ff8a86;--nonek:#9dabc2;
+--goodt:#10302a;--warnt:#35260f;--badt:#3a1a21;--nonet:#1d273b;--sh:none}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:600px;margin:0 auto;padding:0 16px 48px}
-h2{font-size:20px;margin:30px 0 10px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main,#top{max-width:600px;margin:0 auto;padding:0 16px}
+main{padding-bottom:56px}
+h1,h2{text-wrap:balance}
+h2{font-size:21px;letter-spacing:-.01em;margin:36px 4px 12px;line-height:1.25}
 p{margin:0 0 10px}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 :focus-visible{outline:3px solid var(--calm);outline-offset:2px}
 .small{font-size:15px;color:var(--mut)}
-#net{padding:10px 16px;text-align:center;font-size:15px;color:var(--mut)}
-#net.off{background:var(--mid);color:#fff;font-weight:600}
-.hero{border-radius:18px;padding:20px;color:#fff;background:var(--calm);text-align:center}
-.hero.go{background:var(--go)}.hero.mid{background:var(--mid)}.hero.stop{background:var(--stop)}
-.hero svg{height:120px;display:block;margin:0 auto 8px}
-.hero h1{font-size:29px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
-.hero p{margin:0 auto;max-width:34ch}
-.where{font-weight:600;margin-bottom:8px!important}
-.tag{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:20px;background:rgba(0,0,0,.25);font-size:15px;font-weight:600}
-.bar{height:8px;border-radius:4px;background:rgba(0,0,0,.25);margin-top:16px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff;transition:width 1s linear}
-.knock{animation:knock 1.6s infinite}
-@keyframes knock{0%,60%,100%{transform:none}10%,30%{transform:translateX(3px)}20%,40%{transform:translateX(-3px)}}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
-summary{list-style:none;cursor:pointer;padding:14px 16px;min-height:52px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+p.small{margin-left:4px;margin-right:4px}
+#top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+#top b{font-size:20px;font-weight:800;letter-spacing:.16em}
+#net{font-size:15px;color:var(--mut);text-align:right;line-height:1.3}
+#net::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--none);margin-right:8px}
+#net.on::before{background:var(--good)}
+#net.off{color:var(--warnk);font-weight:600}#net.off::before{background:var(--warn)}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:26px 22px 24px;color:#fff;text-align:center;background:linear-gradient(165deg,var(--calm),var(--calm2))}
+.hero.good{background:linear-gradient(165deg,var(--good),var(--good2))}
+.hero.warn{background:linear-gradient(165deg,var(--warn),var(--warn2))}
+.hero.bad{background:linear-gradient(165deg,var(--bad),var(--bad2))}
+.hero>*{position:relative}
+.hero .rings{position:absolute;left:0;right:0;top:0;height:176px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.rings i{position:absolute;left:50%;top:92px;border:2px solid #fff;border-radius:50%;opacity:.13;transform:translate(-50%,-50%)}
+.rings i:nth-child(1){width:164px;height:164px}.rings i:nth-child(2){width:250px;height:250px;opacity:.1}.rings i:nth-child(3){width:340px;height:340px;opacity:.07}
+.run .rings i{animation:ring 2.4s ease-out infinite}.run .rings i:nth-child(2){animation-delay:.25s}.run .rings i:nth-child(3){animation-delay:.5s}
+@keyframes ring{0%,100%{opacity:.05}30%{opacity:.35}}
+.hero svg{height:132px;display:block;margin:0 auto 14px}
+.hero h1{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 10px}
+.hero p{margin:0 auto;max-width:32ch;text-wrap:balance}
+.hero .where{font-size:15px;line-height:1.4;margin-bottom:8px;opacity:.92}
+.hero .where b{display:block;font-size:17px}
+.tag{display:inline-block;margin-top:18px;padding:8px 16px;border-radius:22px;background:rgba(0,0,0,.24);font-size:15px;font-weight:600}
+.bar{height:6px;border-radius:3px;background:rgba(0,0,0,.28);margin-top:20px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:3px;background:#fff;transition:width 1s linear}
+.panel{background:var(--card);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 6px;padding:20px 8px 16px}
+.steps div{text-align:center;font-size:15px;line-height:1.3}
+.ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;margin:0 auto 7px;color:#fff;background:var(--none)}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ic.good{background:var(--good)}.ic.warn{background:var(--warn)}.ic.bad{background:var(--bad)}
+.steps .no .ic{background:var(--nonet);color:var(--nonek)}
+.steps .no .ic.good{background:var(--goodt);color:var(--goodk)}
+.steps b{display:block;font-size:16px}
+.k-good{color:var(--goodk)}.k-warn{color:var(--warnk)}.k-bad{color:var(--badk)}.k-none{color:var(--nonek)}
+.legend{grid-column:1/-1;border-top:1px solid var(--line);margin:0 8px;padding-top:12px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;font-size:15px;color:var(--mut)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--none)}
+.dot.good{background:var(--good)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+summary{list-style:none;cursor:pointer;padding:15px 16px;min-height:56px;display:flex;gap:14px;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:22px;line-height:1;color:var(--mut);flex:none}
-details[open]>summary::after{content:"\2212"}
-.q{flex:1}
-.a{display:block;font-weight:700}
-.body{padding:0 16px 14px}
+.panel>details>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-left:auto}
+.panel>details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.panel>details+details{border-top:1px solid var(--line)}
+.q{flex:1;min-width:0;line-height:1.35}
+summary>.ic{margin:0;flex:none;width:42px;height:42px}
+summary>.ic svg{width:22px;height:22px;stroke-width:2.8}
+.q b{display:block;font-size:18px;margin-top:1px}
+.body{padding:0 16px 16px}
+.ans .body{padding-left:72px}
 .body p:last-child{margin:0}
-.story{position:relative}
-.say{border:0;background:none;margin:8px 0;max-width:86%}
-.say summary{display:block;padding:10px 14px;border-radius:16px;background:var(--chip);min-height:44px}
-.say summary::after{content:none!important}
+.say{margin:8px 0;max-width:86%}
+.say summary{display:block;padding:10px 16px 11px;border-radius:20px 20px 20px 6px;background:var(--card);min-height:44px;line-height:1.35;box-shadow:var(--sh)}
 .say.me{margin-left:auto}
-.say.me summary{background:var(--calm);color:#fff}
-.say b{display:block;font-size:14px;font-weight:600;opacity:.85}
-.say .body{padding:8px 14px 4px;font-size:15px;color:var(--mut)}
+.say.me summary{background:var(--calm);color:#fff;border-radius:20px 20px 6px 20px}
+.say.good summary{background:var(--goodt)}.say.warn summary{background:var(--warnt)}.say.bad summary{background:var(--badt)}
+.say.me.bad summary{background:var(--bad)}
+.say b{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+.say.good b{color:var(--goodk)}.say.warn b{color:var(--warnk)}.say.bad b{color:var(--badk)}
+.say.me b{color:#fff}
+.say .body{padding:8px 16px 4px;font-size:15px;color:var(--mut)}
 .say.ev{max-width:none;text-align:center}
-.say.ev summary{background:none;color:var(--mut);padding:6px}
+.say.ev summary{background:none;box-shadow:none;color:var(--mut);font-size:15px;padding:10px}
 .hide{display:none}
 .pop{animation:pop .35s ease-out}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}}
-.btn{display:block;width:100%;min-height:50px;padding:12px;border-radius:14px;background:var(--fg);color:var(--bg);font-weight:700;text-align:center;text-decoration:none;margin:10px 0}
-.btn.alt{background:none;color:var(--fg);border:2px solid var(--line)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.chips button{padding:9px 14px;min-height:44px;border-radius:22px;background:var(--chip);font-size:15px}
+.btn{display:block;width:100%;min-height:52px;padding:13px;border-radius:18px;background:var(--fg);color:var(--bg);font-weight:700;text-align:center;text-decoration:none;margin:12px 0}
+.btn.alt{background:var(--card);color:var(--fg);box-shadow:var(--sh)}
+.back{min-height:48px;padding:0 4px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{padding:9px 15px;min-height:44px;border-radius:22px;background:var(--chip);font-size:15px;box-shadow:var(--sh)}
 .chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
-.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
-.row svg{height:46px;flex:none}
-.row span{flex:1;min-width:0;overflow-wrap:anywhere}
-.row strong{display:block;line-height:1.3}
-.row.go svg{color:var(--go)}.row.mid svg{color:var(--mid)}.row.stop svg{color:var(--stop)}.row.calm svg{color:var(--calm)}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:13px 16px;line-height:1.35}
+.row+.row{border-top:1px solid var(--line)}
+.row .q strong{display:block;overflow-wrap:anywhere}
+.tile{flex:none;display:grid;place-items:center;width:52px;height:56px;border-radius:15px;background:var(--none);color:#fff}
+.tile svg{height:40px}
+.tile.good{background:var(--good)}.tile.warn{background:var(--warn)}.tile.bad{background:var(--bad)}.tile.calm{background:var(--calm)}
+.row .r{font-weight:700;display:block}
 table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
-td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px}
-dt{font-weight:700;margin-top:10px}dd{margin:0}
+td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px;font-weight:600}
+dt{font-weight:700;margin-top:12px}dt:first-child{margin-top:0}dd{margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="net" role="status">Connecting to the tester&hellip;</div>
+<header id="top"><b>STING</b><span id="net" role="status">Connecting&hellip;</span></header>
 <main>
 <div id="live"></div>
 <div id="past"></div>
 <div id="view" hidden></div>
 <div id="foot">
 <h2>Help</h2>
+<div class="panel">
 <details><summary><span class="q">What is this thing?</span></summary><div class="body">
 <p>STING is a small tester that pretends to be a USB stick and a keyboard. You plug it into a USB port, and it writes down how the computer on the other side reacts.</p>
-<p>Think of a USB port as a door. Some doors are open to anyone. Some are locked. From outside they look the same, so STING knocks and records who answers.</p>
+<p>Think of a USB port as a door. The doors this tester checks are supposed to be locked. From outside they look the same, so STING knocks and records who answers.</p>
 <p>It carries only a short text file and a harmless practice virus, and it types only a few harmless letters.</p></div></details>
 <details><summary><span class="q">Reading old results without testing</span></summary><div class="body">
-<p>The tester records a test every time it gets power. If you power it from a charger or power bank just to read old results, it adds a new &ldquo;Nobody answered&rdquo; test after 30 seconds. Ignore that one.</p></div></details>
+<p>The tester records a test every time it gets power. If you power it from a charger or power bank just to read old results, it adds a new &ldquo;Looks blocked&rdquo; test after 30 seconds. Ignore that one.</p></div></details>
 <details><summary><span class="q">Words you may see</span></summary><div class="body"><dl>
-<dt>ACTIVE</dt><dd>The door is open. The computer accepted the drive, the keyboard, or both.</dd>
-<dt>ENUMERATES</dt><dd>The door is ajar. The computer asked the tester what it is, then did not use it.</dd>
-<dt>DISABLED</dt><dd>Nobody answered. The port has electricity, but the computer never spoke to the tester.</dd>
+<dt>ACTIVE</dt><dd>Bad. The door is open, so the port is not logically blocked. The computer accepted the drive, the keyboard, or both.</dd>
+<dt>ENUMERATES</dt><dd>Bad. The door is ajar, so the port is not logically blocked. The computer asked the tester what it is, then did not use it.</dd>
+<dt>DISABLED</dt><dd>Good, it looks blocked. The port has electricity, but the computer never spoke to the tester.</dd>
 <dt>Practice virus (EICAR)</dt><dd>A harmless file that antivirus makers agreed to treat as a virus, so protection can be tested safely.</dd>
 <dt>Antivirus</dt><dd>A program that watches for harmful files and removes them.</dd>
 </dl></div></details>
 <details><summary><span class="q">What do the light colours mean?</span></summary><div class="body"><dl>
-<dt>Blinking</dt><dd>Still testing. Leave it plugged in.</dd>
-<dt>Solid red, yellow or green</dt><dd>Finished and saved. Red: nobody answered. Yellow: ajar. Green: open.</dd>
+<dt>Blinking</dt><dd>Still testing. Leave it plugged in. White means no answer so far.</dd>
+<dt>Solid</dt><dd>Finished and saved. The colours match this page.</dd>
+<dt>Red</dt><dd>Bad: the computer let the tester in.</dd>
+<dt>Orange</dt><dd>Bad: the computer answered.</dd>
+<dt>Green</dt><dd>Good: no answer, so the port looks blocked.</dd>
 <dt>Blue</dt><dd>Connected to a laptop, not testing.</dd>
 <dt>Flashing magenta</dt><dd>The result could not be saved.</dd>
 </dl></div></details>
+</div>
 <a class="btn alt" href="/report">Full technical report (text)</a>
 </div>
 </main>
@@ -113,52 +159,68 @@ function when(s){
 function name(s){return s.label||('Test '+s.n)}
 
 // The picture: a door that is open, ajar or closed.
-function door(k,cls){
- var leaf={go:'22,8 5,20 5,112 22,104',mid:'22,8 46,17 46,108 22,104',stop:'22,8 68,8 68,104 22,104'}[k]||'22,8 68,8 68,104 22,104';
- var knob={go:[9,66],mid:[41,64],stop:[61,60]}[k]||[61,60];
- return '<svg viewBox="0 0 90 120" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'>'
- +'<path d="M18 104V4h54v100" fill="none" stroke="currentColor" stroke-width="5"/>'
- +'<rect x="22" y="8" width="46" height="96" fill="currentColor" opacity=".18"/>'
- +'<polygon points="'+leaf+'" fill="currentColor" opacity=".92"/>'
- +'<circle cx="'+knob[0]+'" cy="'+knob[1]+'" r="3.4" fill="#1a1d1b" opacity=".75"/>'
- +'<path d="M2 106h86" stroke="currentColor" stroke-width="4"/></svg>';
+function door(k){
+ var leaf={bad:'46,10 22,24 22,127 46,110',warn:'46,10 76,20 76,120 46,110'}[k];
+ return '<svg viewBox="8 2 124 128" aria-hidden="true">'
+ +(k==='bad'?'<path d="M50 111h44l24 17H42z" fill="currentColor" opacity=".22"/>':'')
+ +'<rect x="46" y="10" width="52" height="100" fill="#000" opacity=".3"/>'
+ +(leaf?'<polygon points="'+leaf+'" fill="currentColor"/><circle cx="'+(k==='bad'?27:70)+'" cy="'+(k==='bad'?76:70)+'" r="3.2" opacity=".6"/>'
+ :'<rect x="46" y="10" width="52" height="100" fill="currentColor"/><g fill="none" stroke="#000" stroke-width="2" opacity=".2"><rect x="54" y="18" width="36" height="34" rx="2"/><rect x="54" y="62" width="36" height="40" rx="2"/></g><circle cx="91" cy="57" r="3.4" opacity=".6"/>')
+ +'<path d="M43 110V7h58v103" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'
+ +'<path d="M14 111h29M101 111h25" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 }
+// Line icons, 24 x 24.
+var ICON={bad:'M7 7l10 10M17 7L7 17',good:'M5 13l4.5 4.5L19 7.5',warn:'M12 5v9M12 18.5v.01',none:'M9 9.2a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.4M12 18.5v.01',
+Power:'M13 3L5 14h6l-1 7 8-11h-6z',Signal:'M3 12h4l3-7 4 14 3-7h4','Asked who':'M9 9.2a3 3 0 1 1 4.4 2.6c-1 .6-1.4 1.1-1.4 2.4M12 18.5v.01',
+'Let in':'M14 4h5v16h-5M4 12h10M10 8l4 4-4 4',Drive:'M9 3h6v5H9zM7 8h10v13H7z',Keyboard:'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8'};
+function icon(n,c){return '<span class="ic '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg></span>'}
+function ink(c,x){return '<b class="k-'+c+'">'+x+'</b>'}
 
 // Seen on real hardware: some antivirus reacts only when the file is opened.
 var AV=' Many antivirus programs react only when a person opens the file. To check, and only if you are allowed to, open EICAR.COM on the drive and look for a warning on the computer’s screen.';
 
 // One plain-language judgement per session. `run` = the test is still going.
+// The port is supposed to be blocked: any answer from the computer is bad.
 function judge(s,run){
  var drive=has(s.t.msc),kb=has(s.t.hid),w=Math.round(s.win/1000);
- if(s.verdict==='ACTIVE')return{k:'go',short:'Open',h:'This port is open',
-  p:'The computer accepted the tester as '+(drive&&kb?'a USB drive and a keyboard.':drive?'a USB drive, but not as a keyboard.':'a keyboard, but not as a USB drive.')};
+ if(s.verdict==='ACTIVE')return{k:'bad',short:'Not blocked: open',h:'NOT logically blocked',
+  p:'Bad: the port is open. The computer accepted the tester as '+(drive&&kb?'a USB drive and a keyboard.':drive?'a USB drive, but not as a keyboard.':'a keyboard, but not as a USB drive.')};
  if(s.verdict==='ENUMERATES'){
-  if(run)return{k:'mid',short:'Ajar',h:'The computer answered',p:'It has asked the tester what it is. Waiting to see what it does next.'};
-  return{k:'mid',short:'Ajar',h:'This port is ajar',p:'The computer noticed the tester and asked what it is, but did not use it.'
+  if(run)return{k:'warn',short:'Not blocked: answered',h:'NOT logically blocked',p:'Bad: the computer has asked the tester what it is. Waiting to see if it goes further.'};
+  return{k:'warn',short:'Not blocked: answered',h:'NOT logically blocked',p:'Bad: the computer answered and asked the tester what it is, although it did not use it.'
    +(s.done?'':' The test was cut short, so it might have gone further.')};
  }
- if(run)return{k:'calm',short:'Listening',h:'Knocking…',p:'No answer from the computer so far.'};
+ if(run)return{k:'calm',short:'Testing',h:'Knocking\u2026',p:'No answer from the computer so far.'};
  if(!s.done)return{k:'calm',short:'Not finished',h:'Test not finished',p:'It was unplugged early. No answer had come by then.'};
- return{k:'stop',short:'No answer',h:'Nobody answered',p:'The port has electricity, but the computer did not speak to the tester within '+w+' seconds.'};
+ return{k:'good',short:'Looks blocked',h:'Looks logically blocked',p:'Good: the computer did not answer within '+w+' seconds. Make sure the computer was switched on.'};
+}
+function steps(s,run){
+ var t=s.t,n=run||!s.done?'none':'good',o='<h2>How far did it get in?</h2><div class="panel steps">';
+ [['Power',0,'none'],['Signal',t.bus,'warn'],['Asked who',t.enm,'warn'],['Let in',t.cfg,'bad'],['Drive',t.msc,'bad'],['Keyboard',t.hid,'bad']].forEach(function(x){
+  var y=has(x[1]),c=y?x[2]:n;
+  o+='<div'+(y?'':' class="no"')+'>'+icon(x[0],c)+x[0]+ink(c,y?'Yes':run?'Not yet':'No')+'</div>'});
+ return o+'<div class="legend"><span><i class="dot bad"></i>let it in</span><span><i class="dot warn"></i>answered</span><span><i class="dot good"></i>stopped</span></div></div>';
 }
 
-// The questions an ordinary reader asks: [key, question, answer, explanation].
+// The questions an ordinary reader asks: [key, question, answer, explanation, colour].
 function questions(s,run){
  var t=s.t,q=[],no=run?'Not so far':'No sign of it',open=has(t.msc),contents=s.file||s.eicar;
- var a,x;
+ var a,x,c,off=run||!s.done?'none':'good';
  if(!open){a=no;x='During this test the computer did not treat the tester as a USB drive.'}
  else if(contents){a='Yes, it opened a file';x='The computer read the contents of a file on the tester. Files can move through this port.'}
  else if(s.dir){a='Yes, it saw the file list';x='The computer looked at the list of files but did not read what is inside them.'}
  else if(s.boot){a='It recognised the drive';x='The computer recognised a USB drive, but did not look at the list of files.'}
  else if(has(t.read)){a='Yes, it read some data';x='The computer read data from the drive, but not the file list or the README file.'}
  else{a='It noticed the drive';x='The computer started talking to the drive but read nothing from it.'}
- q.push(['usb','Could someone use a USB stick here?',a,'<p>'+x+'</p>']);
+ c=open?'bad':off;
+ q.push(['usb','Could someone use a USB stick here?',a,'<p>'+x+'</p>',c]);
 
  if(!has(t.hid)){a=no;x='During this test the computer did not accept the tester as a keyboard.'}
  else if(s.keylen&&s.keys>=s.keylen){a='Yes, it can type';x='The tester typed '+s.keylen+' harmless letters and the computer took every one. A device pretending to be a keyboard could type here too.'}
  else if(s.keys){a='Yes, partly';x='The computer took '+s.keys+' of '+s.keylen+' harmless letters.'}
  else{a='It accepted a keyboard';x=s.keylen?'The computer accepted the keyboard, but did not take any letters'+(run?' yet.':'.'):'The computer accepted the keyboard. This tester is set not to type.'}
- q.push(['kbd','Could a device type into this computer?',a,'<p>'+x+'</p>']);
+ c=has(t.hid)?'bad':off;
+ q.push(['kbd','Could a device type into this computer?',a,'<p>'+x+'</p>',c]);
 
  if(noAv){a='Not tested';x='The practice virus is switched off on this tester.'}
  else if(has(t.av)){a='Yes, it removed the fake virus';x='The tester carried a harmless practice virus. '+sec(t.av)+' after plugging in, the computer deleted it. That is what antivirus does, unless a person deleted the file by hand.'}
@@ -166,32 +228,33 @@ function questions(s,run){
  else if(s.eicar){a=run?'No reaction so far':'No reaction seen';x='The computer read the harmless practice virus and did not remove it. This does not prove there is no protection.'+AV}
  else if(open){a='Could not tell';x='The computer never read the practice virus, so there was nothing to react to. Antivirus may also have blocked it before it was read.'}
  else{a='Could not tell';x='The drive was never used, so virus protection could not be tested.'}
- q.push(['av','Is there virus protection?',a,'<p>'+x+'</p>']);
+ c=noAv?'none':has(t.av)?'good':s.eicar&&!run?'warn':'none';
+ q.push(['av','Is there virus protection?',a,'<p>'+x+'</p>',c]);
 
- if(run){a='Too early to say';x='<p>Wait for the test to finish.</p>'}
- else if(s.verdict==='ACTIVE'){a='Depends on the port';x='<p>If this port is meant to be used, this is normal.</p><p>If it is supposed to be blocked, the block is not working: the computer still accepts '+(open&&has(t.hid)?'drives and keyboards':open?'drives':'keyboards')+' here.</p>'}
- else if(s.verdict==='ENUMERATES'){a='Depends on the port';x='<p>The port is not switched off, because the computer reacted. Something may be stopping it from using the device, such as a security setting or a missing driver.</p><p>If someone says this port is disabled, that is not the whole story.</p>'}
- else if(!s.done){a='Cannot say';x='<p>The test was cut short. Run it again for the full time.</p>'}
- else{a='Fits a blocked port';x='<p>This is what a switched-off port looks like. Before relying on it, check that the computer was on: a sleeping computer, a charger or a power bank looks the same.</p>'}
- q.push(['so','Is this good or bad?',a,x]);
+ if(s.verdict==='ACTIVE'){c='bad';a='Bad: not blocked';x='<p>This port should be blocked, and it is not. The computer still accepts '+(open&&has(t.hid)?'drives and keyboards':open?'drives':'keyboards')+' here.</p>'}
+ else if(s.verdict==='ENUMERATES'){c='warn';a='Bad: not blocked';x='<p>A blocked port stays silent. This one answered, so it is not logically blocked.</p><p>Something may still be stopping the computer from using the device, such as a security setting or a missing driver.</p>'}
+ else if(run){c='none';a='Too early to say';x='<p>Wait for the test to finish.</p>'}
+ else if(!s.done){c='none';a='Cannot say';x='<p>The test was cut short. Run it again for the full time.</p>'}
+ else{c='good';a='Good: looks blocked';x='<p>This is what a blocked port looks like. Before relying on it, check that the computer was on: a sleeping computer, a charger or a power bank looks the same.</p>'}
+ q.unshift(['so','Is this good or bad?',a,x,c]);
  return q;
 }
 
 // Recorded events, retold in order: [time, who, words, meaning].
 function story(s,run){
- var t=s.t,e=[],add=function(tm,who,words,mean){if(has(tm))e.push([tm,who,words,mean,e.length])};
+ var t=s.t,e=[],add=function(tm,who,words,mean,c){if(has(tm))e.push([tm,who,words,mean,e.length,c||''])};
  add(0,'ev','Plugged in. The port gave electricity.','The tester has no battery. It only starts when the port powers it.');
- add(t.bus,'pc','Something was plugged in.','The computer sent a reset signal down the cable (USB bus reset), '+s.resets+' in total.');
- add(t.enm,'pc','Who are you?','The computer asked for the tester’s identity papers (USB device descriptors). This alone proves the port is not switched off.');
+ add(t.bus,'pc','Something was plugged in.','The computer sent a reset signal down the cable (USB bus reset), '+s.resets+' in total.','warn');
+ add(t.enm,'pc','Who are you?','The computer asked for the tester’s identity papers (USB device descriptors). This alone proves the port is not switched off.','warn');
  add(t.enm,'me','I am a USB drive and a keyboard.','The tester answers with its name and what it can do.');
- add(t.cfg,'pc','All right, you can come in.','The computer selected the device configuration, so the tester is ready to use.');
- add(t.msc,'pc','Let me see this drive.','The computer’s storage software sent its first command (SCSI).');
+ add(t.cfg,'pc','All right, you can come in.','The computer selected the device configuration, so the tester is ready to use.','bad');
+ add(t.msc,'pc','Let me see this drive.','The computer’s storage software sent its first command (SCSI).','bad');
  var r=[];if(s.boot)r.push('what kind of drive it is');if(s.dir)r.push('the list of files');if(s.file)r.push('the README file');if(s.eicar)r.push('the practice virus');
- add(t.read,'pc','Let me read what is on it.','From this moment it read '+s.sectors+' blocks of data'+(r.length?', covering: '+r.join(', '):'')+'.');
- add(t.hid,'pc','I will listen to this keyboard.','The computer’s keyboard software attached to the tester (HID driver).');
- add(t.typed,'me','I finished typing '+s.keylen+' harmless letters.','The computer collected '+s.keys+' of '+s.keylen+'. Only letters and digits, never Enter.');
- add(t.write,'pc','I am writing something on the drive.',s.writes+' write'+(s.writes===1?'':'s')+'. This can be ordinary housekeeping by the computer.');
- add(t.av,'pc','This file looks dangerous. I am removing it.','The practice virus was deleted from the drive.');
+ add(t.read,'pc','Let me read what is on it.','From this moment it read '+s.sectors+' blocks of data'+(r.length?', covering: '+r.join(', '):'')+'.','bad');
+ add(t.hid,'pc','I will listen to this keyboard.','The computer’s keyboard software attached to the tester (HID driver).','bad');
+ add(t.typed,'me','I finished typing '+s.keylen+' harmless letters.','The computer collected '+s.keys+' of '+s.keylen+'. Only letters and digits, never Enter.','bad');
+ add(t.write,'pc','I am writing something on the drive.',s.writes+' write'+(s.writes===1?'':'s')+'. This can be ordinary housekeeping by the computer.','warn');
+ add(t.av,'pc','This file looks dangerous. I am removing it.','The practice virus was deleted from the drive.','good');
  add(t.susp,'pc','Go to sleep for now.','The computer paused the device to save power (USB suspend).');
  if(s.done)add(s.win,'ev','The '+Math.round(s.win/1000)+'-second test ended.','The tester keeps listening, so anything later is also recorded.');
  e.sort(function(a,b){return a[0]-b[0]||a[4]-b[4]});
@@ -207,32 +270,34 @@ function missing(s){
  return m;
 }
 function fold(k,a,b,c){return '<details data-k="'+k+'"'+(c?' class="'+c+'"':'')+'><summary>'+a+'</summary><div class="body">'+b+'</div></details>'}
+var RINGS='<div class="rings"><i></i><i></i><i></i></div>';
 function heroHtml(s,run,tag,bar){
  var j=judge(s,run),w=when(s);
- return '<section class="hero '+j.k+'">'+door(j.k,j.k==='calm'&&run?'knock':'')
- +'<p class="where">'+esc(name(s))+(w?'<br>'+esc(w):'')+'</p><h1>'+j.h+'</h1><p>'+j.p+'</p>'
+ return '<section class="hero '+j.k+(run?' run':'')+'">'+RINGS+door(j.k)
+ +'<p class="where"><b>'+esc(name(s))+'</b>'+esc(w)+'</p><h1>'+j.h+'</h1><p>'+j.p+'</p>'
  +(bar?'<div class="bar"><i></i></div>':'')+'<span class="tag">'+tag+'</span></section>';
 }
 function bodyHtml(s,run){
- var o='<h2>What does it mean?</h2>';
- questions(s,run).forEach(function(q){o+=fold(q[0],'<span class="q">'+q[1]+'<span class="a">'+q[2]+'</span></span>',q[3])});
+ var o=steps(s,run)+'<h2>What does it mean?</h2><div class="panel">';
+ questions(s,run).forEach(function(q){o+=fold(q[0],icon(q[4],q[4])+'<span class="q">'+q[1]+ink(q[4],q[2])+'</span>',q[3],'ans')});
+ o+='</div>';
  o+='<h2>What happened</h2><p class="small">The test, retold as a conversation. Tap a line to see what it really was.</p>';
- if(!run)o+='<button class="btn alt" data-act="replay">Replay it step by step</button>';
+ if(!run)o+='<button class="btn" data-act="replay">Replay it step by step</button>';
  o+='<div class="story">';
  story(s,run).forEach(function(e){
   var who=e[1]==='pc'?'Computer':e[1]==='me'?'Tester':'';
-  o+=fold('e'+e[1]+e[2],(who?'<b>'+who+' · '+sec(e[0])+'</b>':'')+e[2],e[3],'say '+e[1])});
+  o+=fold('e'+e[1]+e[2],(who?'<b>'+who+' · '+sec(e[0])+'</b>':'')+e[2],e[3],'say '+e[1]+' '+(e[5]||''))});
  o+='</div>';
  var m=run?[]:missing(s);
  if(m.length)o+='<p class="small">The computer did not: '+m.join(', ')+'.</p>';
  var d=s.desc,f=function(x){return has(x)?sec(x):'–'},row=function(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'};
- o+=fold('num','<span class="q">Numbers for engineers</span>','<table>'+row('Verdict',s.verdict)+row('Session',s.n)
+ o+='<div class="panel">'+fold('num','<span class="q">Numbers for engineers</span>','<table>'+row('Verdict',ink({ACTIVE:'bad',ENUMERATES:'warn',DISABLED:s.done?'good':'none'}[s.verdict],s.verdict))+row('Session',s.n)
  +row('Window',Math.round(s.win/1000)+' s '+(s.done?'complete':run?'running':'INCOMPLETE'))
  +row('First bus reset',f(t0(s,'bus'))+' ('+s.resets+')')+row('Enumeration',f(t0(s,'enm')))+row('Configured',f(t0(s,'cfg')))
  +row('Mass storage (SCSI)',f(t0(s,'msc')))+row('First read',f(t0(s,'read')))+row('Sectors read',s.sectors)
  +row('Host writes',s.writes)+row('EICAR removed',f(t0(s,'av')))+row('Keyboard (HID)',f(t0(s,'hid')))
  +row('Marker keys',s.keys+' of '+s.keylen)+row('HID reports',s.reports)+row('Suspends',s.susp)
- +row('Descriptors: device / config / string / qualifier / HID',d.join(' / '))+row('Firmware',esc(s.fw))+'</table>');
+ +row('Descriptors: device / config / string / qualifier / HID',d.join(' / '))+row('Firmware',esc(s.fw))+'</table>')+'</div>';
  return o;
 }
 function t0(s,k){return s.t[k]}
@@ -262,7 +327,7 @@ function drawLive(){
  if(off||opened!==null)return;
  var s=L.s,html='';
  if(L.mode==='laptop'||!s){
-  html='<section class="hero">'+door('stop')+'<h1>Connected to a laptop</h1><p>No port is being tested. Saved tests are below.</p></section>';
+  html='<section class="hero">'+RINGS+door('good')+'<h1>Connected to a laptop</h1><p>No port is being tested. Saved tests are below.</p></section>';
  }else{
   var run=!s.done,left=Math.max(0,Math.ceil((s.win-L.now)/1000));
   var tag=L.fault?'NOT SAVED. Write this result down.':run?'<span id="left">'+left+'</span> s left. Keep it plugged in':L.saved?'Saved. Safe to unplug':'Saving… keep it plugged in';
@@ -283,27 +348,27 @@ function drawPast(){
  var list=past.filter(function(s){return s.n!==cur}).reverse();
  var o='<h2>Earlier tests</h2>';
  if(!list.length){put($('past'),o+'<p class="small">None saved yet.</p>');return}
- var c={},kind=function(s){return s.bad?'Unreadable':judge(s,false).short};
- list.forEach(function(s){var k=kind(s);c[k]=(c[k]||0)+1});
+ var c={},kc={},kind=function(s){return s.bad?'Unreadable':judge(s,false).short};
+ list.forEach(function(s){var k=kind(s);c[k]=(c[k]||0)+1;kc[k]=s.bad?'':judge(s,false).k});
  if(filter&&!c[filter])filter='';
  o+='<div class="chips"><button data-f="" aria-pressed="'+!filter+'">All '+list.length+'</button>';
- Object.keys(c).forEach(function(k){o+='<button data-f="'+k+'" aria-pressed="'+(filter===k)+'">'+k+' '+c[k]+'</button>'});
- o+='</div>';
+ Object.keys(c).forEach(function(k){o+='<button data-f="'+k+'" aria-pressed="'+(filter===k)+'"><i class="dot '+kc[k]+'"></i>'+k+' '+c[k]+'</button>'});
+ o+='</div><div class="panel">';
  list.forEach(function(s){
   if(filter&&kind(s)!==filter)return;
-  if(s.bad){o+='<div class="row"><span><strong>Test '+s.n+'</strong><span class="small">Could not be read</span></span></div>';return}
+  if(s.bad){o+='<div class="row"><span class="tile">?</span><span class="q"><strong>Test '+s.n+'</strong><span class="small">Could not be read</span></span></div>';return}
   var j=judge(s,false);
-  o+='<button class="row '+j.k+'" data-n="'+s.n+'">'+door(j.k)+'<span><strong>'+esc(name(s))+'</strong>'+j.short
-  +(has(s.t.av)?' · virus removed':'')+'<br><span class="small">'+(esc(when(s))||'date not known')+(s.label?' · no. '+s.n:'')+'</span></span></button>';
+  o+='<button class="row" data-n="'+s.n+'"><span class="tile '+j.k+'">'+door(j.k)+'</span><span class="q"><strong>'+esc(name(s))+'</strong><span class="r k-'+(j.k==='calm'?'none':j.k)+'">'+j.short+'</span>'
+  +(has(s.t.av)?'<span class="r k-good">Virus removed</span>':'')+'<span class="small">'+(esc(when(s))||'Date not known')+(s.label?' · no. '+s.n:'')+'</span></span></button>';
  });
- put($('past'),o);
+ put($('past'),o+'</div>');
 }
 function show(n){
  var s=past.filter(function(x){return x.n===n&&!x.bad})[0];
  if(n!==null&&!s)return;
  stopReplay();opened=n;
  $('view').hidden=n===null;$('live').hidden=$('past').hidden=$('foot').hidden=n!==null;
- if(s)$('view').innerHTML='<button class="btn alt" data-act="back">← Back</button>'
+ if(s)$('view').innerHTML='<button class="back" data-act="back">← All tests</button>'
   +heroHtml(s,false,s.done?'Full test':'Cut short',false)+bodyHtml(s,false);
  else{$('view').innerHTML='';sig='';if(L)drawLive();drawPast()}
  scrollTo(0,0);
@@ -329,14 +394,14 @@ async function tick(){
   var l=await get('/live?e='+Math.floor(Date.now()/1000)+'&z='+(-new Date().getTimezoneOffset()),4000);
   if(L&&l.now<L.now)pastKey=''; // the tester was re-plugged
   L=l;lastOk=Date.now();noAv=!l.av;
-  net.className='';net.textContent='Connected to STING';
+  net.className='on';net.textContent='Connected';
   drawLive();
   var k=[l.count,l.next,l.mode,l.saved].join();
   if(k!==pastKey){past=await get('/sessions',15000);pastKey=k;drawPast()}
  }catch(e){
   // Network trouble only counts once /live itself has stopped answering.
   if(Date.now()-lastOk>3000){net.className='off';
-   net.textContent=lastOk?'Not connected. Showing the last result.':'Cannot reach the tester. Join the WiFi called STING.'}
+   net.textContent=lastOk?'Not connected. Last result shown.':'Join the WiFi called STING'}
  }
  setTimeout(tick,1000);
 }

@@ -162,13 +162,18 @@ The onboard RGB LED shows the state live:
 
 | LED | Meaning |
 |---|---|
-| Red | powered, no host activity yet |
-| Yellow | enumeration seen |
-| Green | fully configured, class drivers active |
+| White, blinking | no answer from the host so far, still observing |
+| Red | **not blocked**: configured, class drivers active (ACTIVE) |
+| Orange | **not blocked**: enumeration seen (ENUMERATES) |
+| Green | no answer in the full window: **looks blocked** (DISABLED) |
 | **Blinking** (any colour) | still observing - result not yet final |
 | **Solid** (any colour) | window complete and saved - safe to unplug |
 | Blue | laptop/console mode: this power-up is not being recorded |
 | Magenta flashes | the result could not be saved (log full or flash error) |
+
+The colours judge the port as one that should be blocked, matching the web page.
+Firmware before 0.10 used them the other way round. Green is only shown once the
+result is final and saved.
 
 The operator waits for the LED to go **solid** before unplugging. The blink/
 solid distinction is the signal that the result is safely written to flash.

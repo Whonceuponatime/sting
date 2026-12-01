@@ -192,15 +192,22 @@ static void show_led(uint32_t now)
         led_set(0, 0, 0);
         return;
     }
+    // Same colours as the web page: the port is supposed to be blocked, so any
+    // answer from the host is bad. Green is a pass, so it is only ever shown
+    // for a final, saved result; a silent port blinks white until then.
     switch (session_verdict(&obs)) {
     case VERDICT_ACTIVE:
-        led_set(0, 255, 0); // green
+        led_set(255, 0, 0); // red: not blocked, fully live
         break;
     case VERDICT_ENUMERATES:
-        led_set(255, 140, 0); // yellow
+        led_set(255, 90, 0); // orange: not blocked, host answered
         break;
     default:
-        led_set(255, 0, 0); // red
+        if (final) {
+            led_set(0, 255, 0); // green: no answer, looks blocked
+        } else {
+            led_set(255, 255, 255); // white: no answer so far
+        }
         break;
     }
 }

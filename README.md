@@ -58,13 +58,17 @@ the next session only.
 
 | LED | Meaning |
 |---|---|
-| Red | powered, no host activity |
-| Yellow | enumeration seen |
-| Green | fully configured, class drivers active |
+| White, blinking | no answer from the host so far, still observing |
+| Red | **not blocked**: configured, class drivers active (ACTIVE) |
+| Orange | **not blocked**: enumeration seen (ENUMERATES) |
+| Green | no answer in the full window: **looks blocked** (DISABLED) |
 | Blinking (any colour) | still observing, result not final yet |
 | Solid (any colour) | 30 s window complete and saved: safe to unplug |
 | Blue | laptop/CLI mode: this power-up is not recorded |
 | Magenta flashes | the result could **not** be saved (log full or flash error) |
+
+The colours match the web page. Firmware before 0.10 used them the other way
+round (green = ACTIVE, red = DISABLED): check the version if in doubt.
 
 No light at all means the port supplies no power. Record that by hand; the
 tester cannot log a session it never booted for.
@@ -199,10 +203,11 @@ access point so you can watch a test live from a phone, without the laptop:
 
 The page is written for a phone and for readers with no technical background:
 
-- the result as a door (open = ACTIVE, ajar = ENUMERATES, nobody answered =
-  DISABLED), with a countdown while the test runs and "Saved. Safe to unplug"
+- the result judged as "this port should be logically blocked": red/open door =
+  ACTIVE, orange/ajar = ENUMERATES (both "NOT logically blocked"), green/closed =
+  DISABLED ("Looks logically blocked"), with a countdown while the test runs and "Saved. Safe to unplug"
   once the result is in flash;
-- plain questions to tap (USB stick? keyboard? virus protection? good or bad?);
+- how far the host got, and plain colour-coded questions to tap (USB stick? keyboard? virus protection? good or bad?);
 - the recorded events retold as a conversation, which can be replayed step by
   step - the wording is a paraphrase, the order and times are the recorded ones;
 - the exact figures under "Numbers for engineers";
