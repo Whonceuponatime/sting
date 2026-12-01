@@ -297,9 +297,10 @@ feature can be compiled out entirely (`EICAR_ENABLED 0`).
 
 So that results can be watched without a laptop, the tester can raise **its own
 WiFi access point**. A phone joins that network and opens `http://192.168.4.1/`
-in a browser, which shows the current test updating live (the stages lighting
-up, the verdict, the sectors read) and links to the full stored report in the
-same text form as the UART console.
+in a browser, which explains the current test live in plain language, lists
+earlier tests, and links to the full stored report in the same text form as the
+UART console. The page's conversation view paraphrases the recorded events; the
+text report is the evidence.
 
 While the page is open, the phone also sends its own clock to the board (its
 browser knows the real time), so the session being viewed is stamped with a
@@ -374,6 +375,7 @@ These are deliberately listed so results are not over-read:
 | `main/report.c` | the report text (shared by the UART console and WiFi) |
 | `main/cli.c` | the UART console commands |
 | `main/webread.c` | the WiFi access point and live-read web server |
+| `main/page.html` | the phone page (embedded in the firmware) |
 | `main/led.c` | the RGB LED |
 | `main/config.h` | all build-time settings |
 | `tests/host/` | PC-side checks of the volume, verdict rules and report text |

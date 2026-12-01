@@ -306,3 +306,102 @@ size_t report_session_to_buf(const session_rec_t *r, char *buf, size_t cap)
     s_to_buf = false;
     return s_len;
 }
+
+// ---------------------------------------------------------------------------
+// JSON (web page). Independent of emit(), so it never shares its state.
+// ---------------------------------------------------------------------------
+
+typedef struct {
+    char *buf;
+    size_t cap;
+    size_t len;
+    bool overflow;
+} json_out_t;
+
+static void jput(json_out_t *j, const char *fmt, ...)
+{
+    if (j->overflow) {
+        return;
+    }
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(j->buf + j->len, j->cap - j->len, fmt, ap);
+    va_end(ap);
+    if (n < 0 || (size_t)n >= j->cap - j->len) {
+        j->overflow = true;
+        return;
+    }
+    j->len += (size_t)n;
+}
+
+static void jstr(json_out_t *j, const char *key, const char *value)
+{
+    jput(j, "\"%s\":\"", key);
+    for (const char *p = value; *p != '\0'; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c == '"' || c == '\\') {
+            jput(j, "\\%c", c);
+        } else if (c < 0x20 || c >= 0x7F) {
+            jput(j, "\\u%04x", c);
+        } else {
+            jput(j, "%c", c);
+        }
+    }
+    jput(j, "\",");
+}
+
+static void jtime(json_out_t *j, const char *key, uint32_t t, const char *sep)
+{
+    if (t == T_NONE) {
+        jput(j, "\"%s\":null%s", key, sep);
+    } else {
+        jput(j, "\"%s\":%lu%s", key, (unsigned long)t, sep);
+    }
+}
+
+size_t report_session_to_json(const session_rec_t *r, char *buf, size_t cap)
+{
+    if (cap == 0) {
+        return 0;
+    }
+    const observation_t *o = &r->obs;
+    json_out_t j = { .buf = buf, .cap = cap };
+
+    jput(&j, "{\"n\":%u,", (unsigned)r->number);
+    jstr(&j, "label", r->label);
+    jstr(&j, "fw", r->fw);
+    jstr(&j, "verdict", verdict_name(session_verdict(o)));
+    jput(&j, "\"done\":%s,\"win\":%lu,\"last\":%lu,\"epoch\":%lu,\"tz\":%d,\"t\":{",
+         r->window_done ? "true" : "false", (unsigned long)r->window_ms,
+         (unsigned long)r->t_saved, (unsigned long)r->epoch_base, (int)r->tz_off_min);
+    jtime(&j, "bus", o->t_bus_reset, ",");
+    jtime(&j, "enm", o->t_enum, ",");
+    jtime(&j, "cfg", o->t_configured, ",");
+    jtime(&j, "msc", o->t_msc, ",");
+    jtime(&j, "read", o->t_msc_read, ",");
+    jtime(&j, "write", o->t_msc_write, ",");
+    jtime(&j, "av", o->t_eicar_removed, ",");
+    jtime(&j, "hid", o->t_hid, ",");
+    jtime(&j, "typed", o->t_marker_done, ",");
+    jtime(&j, "susp", o->t_suspend, "},");
+    jput(&j, "\"desc\":[");
+    for (int k = 0; k < DESC_KIND_COUNT; k++) {
+        jput(&j, "%s%u", k ? "," : "", (unsigned)o->desc_count[k]);
+    }
+    uint16_t m = o->msc_lba_read_mask;
+    jput(&j, "],\"resets\":%u,\"susp\":%u,\"sectors\":%lu,\"mask\":%u,\"writes\":%u,",
+         (unsigned)o->bus_resets, (unsigned)o->suspends, (unsigned long)o->msc_sectors_read,
+         (unsigned)m, (unsigned)o->msc_write_attempts);
+    jput(&j, "\"boot\":%d,\"dir\":%d,\"file\":%d,\"eicar\":%d,",
+         !!(m & (1u << FAKE_DISK_LBA_BOOT)), !!(m & (1u << FAKE_DISK_LBA_ROOTDIR)),
+         !!(m & (1u << FAKE_DISK_LBA_FILE)),
+         EICAR_ENABLED && (m & (1u << FAKE_DISK_LBA_EICAR)));
+    jput(&j, "\"reports\":%u,\"leds\":%d,\"keys\":%u,\"keylen\":%u}", (unsigned)o->hid_reports,
+         !!(o->hid_flags & HID_F_SET_REPORT), (unsigned)o->marker_sent, (unsigned)o->marker_len);
+
+    if (j.overflow) {
+        buf[0] = '\0';
+        return 0;
+    }
+    return j.len;
+}

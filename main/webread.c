@@ -1,8 +1,8 @@
 // WiFi live read.
 //
 // The tester raises its own WPA2 access point (SoftAP). A phone joins it and
-// opens http://192.168.4.1/ , which shows the current test live and links to
-// the full stored report. It is a closed point-to-point link: the board is the
+// opens http://192.168.4.1/ , which explains the current test in plain
+// language, lists the stored ones, and links to the full text report. It is a closed point-to-point link: the board is the
 // access point and nothing is routed to any other network.
 //
 // The radio is brought up WIFI_READ_START_DELAY_MS after boot so it never
@@ -39,85 +39,9 @@ static char s_tmp[512];
 // The page
 // ---------------------------------------------------------------------------
 
-static const char PAGE_HTML[] =
-    "<!doctype html><html lang=en><head><meta charset=utf-8>"
-    "<meta name=viewport content=\"width=device-width,initial-scale=1\">"
-    "<title>STING live</title><style>"
-    ":root{--bg:#0f1115;--card:#171a21;--fg:#e8edf4;--mut:#93a1b3;--line:#262b34}"
-    "*{box-sizing:border-box}"
-    "body{margin:0;background:var(--bg);color:var(--fg);"
-    "font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}"
-    ".wrap{max-width:680px;margin:0 auto;padding:0 14px 32px}"
-    "#banner{position:sticky;top:0;margin:0 -14px;padding:22px 16px;text-align:center;"
-    "font-size:30px;font-weight:800;letter-spacing:.5px;color:#fff;background:#3a4150;"
-    "box-shadow:0 2px 10px rgba(0,0,0,.4)}"
-    "#binfo{font-size:14px;font-weight:600;opacity:.92;margin-top:4px}"
-    "#status{display:flex;align-items:center;justify-content:center;gap:8px;"
-    "padding:10px;color:var(--mut);font-size:13px}"
-    "#dot{width:9px;height:9px;border-radius:50%;background:#3fb950;"
-    "box-shadow:0 0 0 0 rgba(63,185,80,.6);animation:p 2s infinite}"
-    "@keyframes p{0%{box-shadow:0 0 0 0 rgba(63,185,80,.5)}70%{box-shadow:0 0 0 10px rgba(63,185,80,0)}"
-    "100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}"
-    "#dot.stale{background:#d29922;animation:none}"
-    ".card{background:var(--card);border:1px solid var(--line);border-radius:12px;"
-    "padding:10px 14px;margin:10px 0}"
-    ".ln{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;"
-    "white-space:pre-wrap;word-break:break-word;padding:2px 0}"
-    ".ses{font-weight:800;font-size:16px;color:#fff;margin:4px 0 8px;"
-    "font-family:system-ui,sans-serif;border-bottom:1px solid var(--line);padding-bottom:6px}"
-    ".yes{color:#7ee2a8}.yes b{color:#fff}"
-    ".no{color:#6b7684}"
-    ".detail{color:var(--mut);font-size:12px;padding-left:4px}"
-    ".note{color:#e3b341}"
-    ".av{color:#fff;background:#b22;font-weight:800;border-radius:6px;padding:8px 10px;margin:6px 0}"
-    ".verdict{font-weight:800;font-size:15px;color:#fff;background:#222833;"
-    "border-radius:8px;padding:10px 12px;margin:8px 0;font-family:system-ui,sans-serif}"
-    "a.btn{display:block;margin:14px 0 0;padding:14px;text-align:center;background:#1f6feb;"
-    "color:#fff;text-decoration:none;border-radius:10px;font-weight:700;font-size:15px}"
-    ".hint{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}"
-    "</style></head><body><div class=wrap>"
-    "<div id=banner>Connecting<div id=binfo>&nbsp;</div></div>"
-    "<div id=status><span id=dot></span><span id=upd>starting live view...</span></div>"
-    "<div class=card id=out>Loading...</div>"
-    "<a class=btn href=\"/report\">Open full stored report</a>"
-    "<div class=hint>Network: STING &middot; sting.local or 192.168.4.1 &middot; refreshes every second</div>"
-    "<script>"
-    "var M={ACTIVE:['#1a7f37','FULLY LIVE - configured, storage and/or keyboard accepted'],"
-    "ENUMERATES:['#9e6a03','LOGICALLY LIVE - descriptors requested, no driver bound'],"
-    "DISABLED:['#b22','DISABLED - powered, no enumeration in the window']};"
-    "function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}"
-    "function cls(l){"
-    "if(/ANTIVIRUS QUARANTINE/.test(l))return'av';"
-    "if(/^\\s*VERDICT:/.test(l))return'verdict';"
-    "if(/^---/.test(l)||/^===/.test(l))return'ses';"
-    "if(/^\\s*note:/.test(l))return'note';"
-    "if(/\\bYES\\b/.test(l))return'yes';"
-    "if(/^\\s*[1-6]\\s+\\S.*\\bno\\s*$/.test(l))return'no';"
-    "if(/^\\s{6,}\\S/.test(l))return'detail';"
-    "return'ln';}"
-    "function render(t){var o='';var a=t.split('\\n');for(var i=0;i<a.length;i++){"
-    "var l=a[i];if(l.trim()==='')continue;var c=cls(l);"
-    "var h=esc(l).replace(/\\bYES\\b/,'<b>YES</b>');"
-    "o+='<div class=\"ln '+c+'\">'+h+'</div>';}return o;}"
-    "var last=0;"
-    "async function tick(){var b=document.getElementById('banner'),bi=document.getElementById('binfo'),"
-    "dot=document.getElementById('dot'),upd=document.getElementById('upd');try{"
-    "var q='?e='+Math.floor(Date.now()/1000)+'&z='+(-new Date().getTimezoneOffset());"
-    "var r=await fetch('/live'+q,{cache:'no-store'});var t=await r.text();"
-    "document.getElementById('out').innerHTML=render(t);"
-    "var m=t.match(/VERDICT:\\s*(\\w+)/);var v=m?m[1]:'';"
-    "if(M[v]){b.style.background=M[v][0];b.firstChild.textContent=v;bi.textContent=M[v][1];}"
-    "else if(t.indexOf('LAPTOP')>=0){b.style.background='#1f6feb';b.firstChild.textContent='LAPTOP MODE';"
-    "bi.textContent='reading reports - not testing a port';}"
-    "else{b.style.background='#3a4150';b.firstChild.textContent='WAITING';"
-    "bi.textContent='plug the USB port into a port to test';}"
-    "last=Date.now();dot.className='';upd.textContent='live - updated just now';"
-    "}catch(e){dot.className='stale';upd.textContent='disconnected - is WiFi STING still joined?';}}"
-    "setInterval(tick,1000);"
-    "setInterval(function(){if(last&&Date.now()-last>3000){"
-    "document.getElementById('dot').className='stale';}},1000);"
-    "tick();"
-    "</script></div></body></html>";
+// main/page.html, embedded by the build (see main/CMakeLists.txt).
+extern const char page_html_start[] asm("_binary_page_html_start");
+extern const char page_html_end[] asm("_binary_page_html_end");
 
 // ---------------------------------------------------------------------------
 // Handlers
@@ -126,7 +50,9 @@ static const char PAGE_HTML[] =
 static esp_err_t root_get(httpd_req_t *req)
 {
     httpd_resp_set_type(req, "text/html");
-    return httpd_resp_send(req, PAGE_HTML, HTTPD_RESP_USE_STRLEN);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    // EMBED_TXTFILES appends a NUL; do not send it.
+    return httpd_resp_send(req, page_html_start, page_html_end - page_html_start - 1);
 }
 
 // Pick up the phone's clock from ?e=<epoch seconds>&z=<tz offset minutes>.
@@ -152,35 +78,57 @@ static void absorb_time_query(httpd_req_t *req)
     session_set_wallclock(epoch, tz);
 }
 
+// The current test, plus the board state the page needs around it.
 static esp_err_t live_get(httpd_req_t *req)
 {
     session_rec_t rec;
+    bool saved;
+    bool fault;
     absorb_time_query(req);
-    httpd_resp_set_type(req, "text/plain");
+    httpd_resp_set_type(req, "application/json");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
 
-    if (!session_live_snapshot(&rec)) {
-        snprintf(s_tmp, sizeof(s_tmp),
-                 "LAPTOP MODE - the tester is on the laptop/UART port, not testing a port.\n"
-                 "%u session(s) stored. Open the full stored report below.\n",
-                 (unsigned)store_count());
-        return httpd_resp_send(req, s_tmp, HTTPD_RESP_USE_STRLEN);
+    bool testing = session_live_snapshot(&rec, &saved, &fault);
+    size_t n = testing ? report_session_to_json(&rec, s_sess_buf, sizeof(s_sess_buf)) : 0;
+    if (n == 0) {
+        strcpy(s_sess_buf, "null");
     }
+    snprintf(s_tmp, sizeof(s_tmp),
+             "{\"mode\":\"%s\",\"now\":%lu,\"saved\":%s,\"fault\":%s,\"count\":%u,\"next\":%u,"
+             "\"av\":%d,\"fw\":\"%s\",\"s\":",
+             testing ? "test" : "laptop", (unsigned long)probe_now_ms(),
+             saved ? "true" : "false", fault ? "true" : "false", (unsigned)store_count(),
+             (unsigned)store_next_number(), EICAR_ENABLED, STING_VERSION);
+    httpd_resp_sendstr_chunk(req, s_tmp);
+    httpd_resp_sendstr_chunk(req, s_sess_buf);
+    httpd_resp_sendstr_chunk(req, "}");
+    return httpd_resp_sendstr_chunk(req, NULL); // end
+}
 
-    uint32_t now = probe_now_ms();
-    int head = snprintf(s_tmp, sizeof(s_tmp),
-                        "STING live view  (uptime %lu.%03lu s / window %d s)\n"
-                        "stored sessions: %u   next number: %u\n",
-                        (unsigned long)(now / 1000), (unsigned long)(now % 1000),
-                        OBSERVE_WINDOW_MS / 1000, (unsigned)store_count(), (unsigned)rec.number);
-    if (head < 0) {
-        head = 0;
+// Every stored session, oldest first, as a JSON array.
+static esp_err_t sessions_get(httpd_req_t *req)
+{
+    session_rec_t rec;
+    uint16_t count = store_count();
+    uint16_t first = (uint16_t)(store_next_number() - count);
+
+    httpd_resp_set_type(req, "application/json");
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
+    httpd_resp_sendstr_chunk(req, "[");
+    for (uint16_t i = 1; i <= count; i++) {
+        if (!store_read(i, &rec) || report_session_to_json(&rec, s_sess_buf, sizeof(s_sess_buf)) == 0) {
+            snprintf(s_sess_buf, sizeof(s_sess_buf), "{\"n\":%u,\"bad\":true}",
+                     (unsigned)(first + i - 1));
+        }
+        if (i > 1) {
+            httpd_resp_sendstr_chunk(req, ",");
+        }
+        if (httpd_resp_sendstr_chunk(req, s_sess_buf) != ESP_OK) {
+            return ESP_FAIL; // phone went away
+        }
     }
-    httpd_resp_send_chunk(req, s_tmp, head);
-
-    size_t n = report_session_to_buf(&rec, s_sess_buf, sizeof(s_sess_buf));
-    httpd_resp_send_chunk(req, s_sess_buf, n);
-    return httpd_resp_send_chunk(req, NULL, 0); // end
+    httpd_resp_sendstr_chunk(req, "]");
+    return httpd_resp_sendstr_chunk(req, NULL);
 }
 
 static esp_err_t report_get(httpd_req_t *req)
@@ -234,6 +182,7 @@ static void start_http(void)
     const httpd_uri_t uris[] = {
         { .uri = "/", .method = HTTP_GET, .handler = root_get },
         { .uri = "/live", .method = HTTP_GET, .handler = live_get },
+        { .uri = "/sessions", .method = HTTP_GET, .handler = sessions_get },
         { .uri = "/report", .method = HTTP_GET, .handler = report_get },
     };
     for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); i++) {

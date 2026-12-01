@@ -166,6 +166,7 @@ static session_rec_t blank(uint16_t number, const char *label, bool window_done,
     observation_t *o = &r.obs;
     o->t_bus_reset = o->t_enum = o->t_configured = o->t_msc = o->t_hid = T_NONE;
     o->t_msc_capacity = o->t_msc_read = o->t_marker_done = o->t_suspend = T_NONE;
+    o->t_msc_write = o->t_eicar_removed = T_NONE;
     o->marker_len = 12;
     return r;
 }
@@ -248,6 +249,35 @@ int main(int argc, char **argv)
     reset_only.obs.t_bus_reset = 500;
     reset_only.obs.bus_resets = 1;
     CHECK(session_verdict(&reset_only.obs) == VERDICT_DISABLED);
+
+    // The web server's 2048-byte buffer must hold the longest text report, or
+    // the verdict at the end would be cut off.
+    static char text[4096];
+    size_t text_len = report_session_to_buf(&active, text, sizeof(text));
+    CHECK(text_len < 2048);
+    CHECK(strstr(text, "VERDICT: ACTIVE") != NULL);
+
+    // JSON for the web page: escaped, null for unreached stages, never cut.
+    static char json[2048];
+    session_rec_t quoted = disabled;
+    strcpy(quoted.label, "A\"B\\C");
+    CHECK(report_session_to_json(&quoted, json, sizeof(json)) == strlen(json));
+    CHECK(strstr(json, "\"label\":\"A\\\"B\\\\C\"") != NULL);
+    CHECK(strstr(json, "\"enm\":null") != NULL);
+    CHECK(strstr(json, "\"verdict\":\"DISABLED\"") != NULL);
+    CHECK(report_session_to_json(&active, json, 100) == 0 && json[0] == '\0');
+    if (argc > 2 && strcmp(argv[1], "--json") == 0) { // samples for the page
+        const session_rec_t *all[] = { &active, &kbd_only, &enumerates, &disabled, &early, &quoted };
+        FILE *f = fopen(argv[2], "wb");
+        for (size_t i = 0; f != NULL && i < sizeof(all) / sizeof(all[0]); i++) {
+            CHECK(report_session_to_json(all[i], json, sizeof(json)) > 0);
+            fprintf(f, "%s%s", i ? "," : "[", json);
+        }
+        if (f != NULL) {
+            fputs("]", f);
+            fclose(f);
+        }
+    }
 
     report_print_session(&active);
     report_print_session(&kbd_only);

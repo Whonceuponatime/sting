@@ -126,7 +126,10 @@ bool session_is_cli_mode(void);
 
 // Fill `out` with the current session built from the live observations.
 // Returns false in CLI/laptop mode, where no port test is in progress.
-bool session_live_snapshot(session_rec_t *out);
+// Once the session is in the log, `out` carries its stored number and label.
+// `saved`: the final verdict is safely in flash (same condition as the solid
+// LED). `fault`: the result could not be saved (magenta LED).
+bool session_live_snapshot(session_rec_t *out, bool *saved, bool *fault);
 
 // Set the real wall-clock time from a connected client (the WiFi page):
 // `epoch` is current Unix time in seconds UTC, `tz_off_min` the client's

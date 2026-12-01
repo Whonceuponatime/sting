@@ -197,10 +197,19 @@ access point so you can watch a test live from a phone, without the laptop:
 2. Open **`http://sting.local/`** (Apple devices and most desktops) or
    **`http://192.168.4.1/`** (works everywhere, including Android).
 
-The page shows the current test updating every second - a big verdict banner
-(ACTIVE / ENUMERATES / DISABLED / WAITING / LAPTOP), the stages lighting up,
-the sectors read - and links to the full stored report in the same text as the
-UART console.
+The page is written for a phone and for readers with no technical background:
+
+- the result as a door (open = ACTIVE, ajar = ENUMERATES, nobody answered =
+  DISABLED), with a countdown while the test runs and "Saved. Safe to unplug"
+  once the result is in flash;
+- plain questions to tap (USB stick? keyboard? virus protection? good or bad?);
+- the recorded events retold as a conversation, which can be replayed step by
+  step - the wording is a paraphrase, the order and times are the recorded ones;
+- the exact figures under "Numbers for engineers";
+- every earlier test, filterable, opening in the same view.
+
+`/report` still gives the full stored report in the same text as the UART
+console; that text, not the page's paraphrase, is the evidence.
 
 While the page is open, your phone also quietly sends its clock to the board,
 so that session gets a real local **date and time** in the report. The board
@@ -278,8 +287,9 @@ drives both.
 | `main/fake_disk.c` | the RAM FAT12 volume (writable, regenerated each boot), README and EICAR |
 | `main/store.c` | session log in flash (NVS) |
 | `main/cli.c` | UART commands |
-| `main/report.c` | report text (shared by the UART console and WiFi) |
+| `main/report.c` | report text (shared by the UART console and WiFi) and the page's JSON |
 | `main/webread.c` | WiFi access point and live-read web server |
+| `main/page.html` | the phone page (embedded in the firmware) |
 | `main/led.c` | RGB LED |
 | `tests/host/` | PC-side checks of the test volume, verdict rules and report text |
 
@@ -314,11 +324,11 @@ Verified so far:
 
 **Added since that hardware run and not yet bench-tested:** the per-sector
 file-access detail, the EICAR antivirus test file, and the WiFi live read
-(current firmware 0.5). Before relying on them, confirm on hardware:
+(current firmware 0.9). Before relying on them, confirm on hardware:
 
 1. EICAR: against a host running antivirus, check it alerts on or quarantines
    `EICAR.COM` when the volume is read, and that the report shows the EICAR
    sector as read.
-2. WiFi: join the `STING` network and confirm the live page updates and the
-   full report loads, at `sting.local` (Apple) and `192.168.4.1` (any device).
+2. WiFi: join the `STING` network and confirm the live page updates, earlier
+   tests open and the full report loads, at `sting.local` (Apple) and `192.168.4.1` (any device).
 3. Re-confirm `ACTIVE` and `DISABLED` as above, since the firmware changed.

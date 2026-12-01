@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STING</title>
+<style>
+:root{--bg:#f3f4f1;--card:#fff;--fg:#1a1d1b;--mut:#59605c;--line:#dfe2dd;--chip:#e9ece7;
+--go:#1a7f37;--mid:#9a6700;--stop:#b42318;--calm:#3d5a80}
+@media(prefers-color-scheme:dark){:root{--bg:#121513;--card:#1c201d;--fg:#eef1ec;--mut:#a3aca5;
+--line:#303631;--chip:#2a302b;--go:#217a3d;--mid:#8f6300;--stop:#c4382a;--calm:#4a6d9a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:0 16px 48px}
+h2{font-size:20px;margin:30px 0 10px}
+p{margin:0 0 10px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--calm);outline-offset:2px}
+.small{font-size:15px;color:var(--mut)}
+#net{padding:10px 16px;text-align:center;font-size:15px;color:var(--mut)}
+#net.off{background:var(--mid);color:#fff;font-weight:600}
+.hero{border-radius:18px;padding:20px;color:#fff;background:var(--calm);text-align:center}
+.hero.go{background:var(--go)}.hero.mid{background:var(--mid)}.hero.stop{background:var(--stop)}
+.hero svg{height:120px;display:block;margin:0 auto 8px}
+.hero h1{font-size:29px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.hero p{margin:0 auto;max-width:34ch}
+.where{font-weight:600;margin-bottom:8px!important}
+.tag{display:inline-block;margin-top:14px;padding:5px 12px;border-radius:20px;background:rgba(0,0,0,.25);font-size:15px;font-weight:600}
+.bar{height:8px;border-radius:4px;background:rgba(0,0,0,.25);margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width 1s linear}
+.knock{animation:knock 1.6s infinite}
+@keyframes knock{0%,60%,100%{transform:none}10%,30%{transform:translateX(3px)}20%,40%{transform:translateX(-3px)}}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+summary{list-style:none;cursor:pointer;padding:14px 16px;min-height:52px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--mut);flex:none}
+details[open]>summary::after{content:"\2212"}
+.q{flex:1}
+.a{display:block;font-weight:700}
+.body{padding:0 16px 14px}
+.body p:last-child{margin:0}
+.story{position:relative}
+.say{border:0;background:none;margin:8px 0;max-width:86%}
+.say summary{display:block;padding:10px 14px;border-radius:16px;background:var(--chip);min-height:44px}
+.say summary::after{content:none!important}
+.say.me{margin-left:auto}
+.say.me summary{background:var(--calm);color:#fff}
+.say b{display:block;font-size:14px;font-weight:600;opacity:.85}
+.say .body{padding:8px 14px 4px;font-size:15px;color:var(--mut)}
+.say.ev{max-width:none;text-align:center}
+.say.ev summary{background:none;color:var(--mut);padding:6px}
+.hide{display:none}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.btn{display:block;width:100%;min-height:50px;padding:12px;border-radius:14px;background:var(--fg);color:var(--bg);font-weight:700;text-align:center;text-decoration:none;margin:10px 0}
+.btn.alt{background:none;color:var(--fg);border:2px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips button{padding:9px 14px;min-height:44px;border-radius:22px;background:var(--chip);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
+.row{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0}
+.row svg{height:46px;flex:none}
+.row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.row strong{display:block;line-height:1.3}
+.row.go svg{color:var(--go)}.row.mid svg{color:var(--mid)}.row.stop svg{color:var(--stop)}.row.calm svg{color:var(--calm)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;padding-left:12px}
+dt{font-weight:700;margin-top:10px}dd{margin:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="net" role="status">Connecting to the tester&hellip;</div>
+<main>
+<div id="live"></div>
+<div id="past"></div>
+<div id="view" hidden></div>
+<div id="foot">
+<h2>Help</h2>
+<details><summary><span class="q">What is this thing?</span></summary><div class="body">
+<p>STING is a small tester that pretends to be a USB stick and a keyboard. You plug it into a USB port, and it writes down how the computer on the other side reacts.</p>
+<p>Think of a USB port as a door. Some doors are open to anyone. Some are locked. From outside they look the same, so STING knocks and records who answers.</p>
+<p>It carries only a short text file and a harmless practice virus, and it types only a few harmless letters.</p></div></details>
+<details><summary><span class="q">Reading old results without testing</span></summary><div class="body">
+<p>The tester records a test every time it gets power. If you power it from a charger or power bank just to read old results, it adds a new &ldquo;Nobody answered&rdquo; test after 30 seconds. Ignore that one.</p></div></details>
+<details><summary><span class="q">Words you may see</span></summary><div class="body"><dl>
+<dt>ACTIVE</dt><dd>The door is open. The computer accepted the drive, the keyboard, or both.</dd>
+<dt>ENUMERATES</dt><dd>The door is ajar. The computer asked the tester what it is, then did not use it.</dd>
+<dt>DISABLED</dt><dd>Nobody answered. The port has electricity, but the computer never spoke to the tester.</dd>
+<dt>Practice virus (EICAR)</dt><dd>A harmless file that antivirus makers agreed to treat as a virus, so protection can be tested safely.</dd>
+<dt>Antivirus</dt><dd>A program that watches for harmful files and removes them.</dd>
+</dl></div></details>
+<details><summary><span class="q">What do the light colours mean?</span></summary><div class="body"><dl>
+<dt>Blinking</dt><dd>Still testing. Leave it plugged in.</dd>
+<dt>Solid red, yellow or green</dt><dd>Finished and saved. Red: nobody answered. Yellow: ajar. Green: open.</dd>
+<dt>Blue</dt><dd>Connected to a laptop, not testing.</dd>
+<dt>Flashing magenta</dt><dd>The result could not be saved.</dd>
+</dl></div></details>
+<a class="btn alt" href="/report">Full technical report (text)</a>
+</div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var L=null,past=[],opened=null,filter='',sig='',lastOk=0,pastKey='',replaying=0,timers=[],noAv=false;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function sec(ms){return (ms/1000).toFixed(1)+' s'}
+function has(x){return x!==null&&x!==undefined}
+function when(s){
+ if(!s.epoch)return'';
+ var d=new Date((s.epoch+s.tz*60)*1000);
+ return d.toLocaleString(undefined,{timeZone:'UTC',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function name(s){return s.label||('Test '+s.n)}
+
+// The picture: a door that is open, ajar or closed.
+function door(k,cls){
+ var leaf={go:'22,8 5,20 5,112 22,104',mid:'22,8 46,17 46,108 22,104',stop:'22,8 68,8 68,104 22,104'}[k]||'22,8 68,8 68,104 22,104';
+ var knob={go:[9,66],mid:[41,64],stop:[61,60]}[k]||[61,60];
+ return '<svg viewBox="0 0 90 120" aria-hidden="true"'+(cls?' class="'+cls+'"':'')+'>'
+ +'<path d="M18 104V4h54v100" fill="none" stroke="currentColor" stroke-width="5"/>'
+ +'<rect x="22" y="8" width="46" height="96" fill="currentColor" opacity=".18"/>'
+ +'<polygon points="'+leaf+'" fill="currentColor" opacity=".92"/>'
+ +'<circle cx="'+knob[0]+'" cy="'+knob[1]+'" r="3.4" fill="#1a1d1b" opacity=".75"/>'
+ +'<path d="M2 106h86" stroke="currentColor" stroke-width="4"/></svg>';
+}
+
+// Seen on real hardware: some antivirus reacts only when the file is opened.
+var AV=' Many antivirus programs react only when a person opens the file. To check, and only if you are allowed to, open EICAR.COM on the drive and look for a warning on the computer’s screen.';
+
+// One plain-language judgement per session. `run` = the test is still going.
+function judge(s,run){
+ var drive=has(s.t.msc),kb=has(s.t.hid),w=Math.round(s.win/1000);
+ if(s.verdict==='ACTIVE')return{k:'go',short:'Open',h:'This port is open',
+  p:'The computer accepted the tester as '+(drive&&kb?'a USB drive and a keyboard.':drive?'a USB drive, but not as a keyboard.':'a keyboard, but not as a USB drive.')};
+ if(s.verdict==='ENUMERATES'){
+  if(run)return{k:'mid',short:'Ajar',h:'The computer answered',p:'It has asked the tester what it is. Waiting to see what it does next.'};
+  return{k:'mid',short:'Ajar',h:'This port is ajar',p:'The computer noticed the tester and asked what it is, but did not use it.'
+   +(s.done?'':' The test was cut short, so it might have gone further.')};
+ }
+ if(run)return{k:'calm',short:'Listening',h:'Knocking…',p:'No answer from the computer so far.'};
+ if(!s.done)return{k:'calm',short:'Not finished',h:'Test not finished',p:'It was unplugged early. No answer had come by then.'};
+ return{k:'stop',short:'No answer',h:'Nobody answered',p:'The port has electricity, but the computer did not speak to the tester within '+w+' seconds.'};
+}
+
+// The questions an ordinary reader asks: [key, question, answer, explanation].
+function questions(s,run){
+ var t=s.t,q=[],no=run?'Not so far':'No sign of it',open=has(t.msc),contents=s.file||s.eicar;
+ var a,x;
+ if(!open){a=no;x='During this test the computer did not treat the tester as a USB drive.'}
+ else if(contents){a='Yes, it opened a file';x='The computer read the contents of a file on the tester. Files can move through this port.'}
+ else if(s.dir){a='Yes, it saw the file list';x='The computer looked at the list of files but did not read what is inside them.'}
+ else if(s.boot){a='It recognised the drive';x='The computer recognised a USB drive, but did not look at the list of files.'}
+ else if(has(t.read)){a='Yes, it read some data';x='The computer read data from the drive, but not the file list or the README file.'}
+ else{a='It noticed the drive';x='The computer started talking to the drive but read nothing from it.'}
+ q.push(['usb','Could someone use a USB stick here?',a,'<p>'+x+'</p>']);
+
+ if(!has(t.hid)){a=no;x='During this test the computer did not accept the tester as a keyboard.'}
+ else if(s.keylen&&s.keys>=s.keylen){a='Yes, it can type';x='The tester typed '+s.keylen+' harmless letters and the computer took every one. A device pretending to be a keyboard could type here too.'}
+ else if(s.keys){a='Yes, partly';x='The computer took '+s.keys+' of '+s.keylen+' harmless letters.'}
+ else{a='It accepted a keyboard';x=s.keylen?'The computer accepted the keyboard, but did not take any letters'+(run?' yet.':'.'):'The computer accepted the keyboard. This tester is set not to type.'}
+ q.push(['kbd','Could a device type into this computer?',a,'<p>'+x+'</p>']);
+
+ if(noAv){a='Not tested';x='The practice virus is switched off on this tester.'}
+ else if(has(t.av)){a='Yes, it removed the fake virus';x='The tester carried a harmless practice virus. '+sec(t.av)+' after plugging in, the computer deleted it. That is what antivirus does, unless a person deleted the file by hand.'}
+ else if(s.eicar&&s.writes){a=run?'Unclear so far':'Unclear';x='The computer read the harmless practice virus and also wrote to the drive, but the virus file is still there. That could be antivirus, or ordinary housekeeping by the computer.'+AV}
+ else if(s.eicar){a=run?'No reaction so far':'No reaction seen';x='The computer read the harmless practice virus and did not remove it. This does not prove there is no protection.'+AV}
+ else if(open){a='Could not tell';x='The computer never read the practice virus, so there was nothing to react to. Antivirus may also have blocked it before it was read.'}
+ else{a='Could not tell';x='The drive was never used, so virus protection could not be tested.'}
+ q.push(['av','Is there virus protection?',a,'<p>'+x+'</p>']);
+
+ if(run){a='Too early to say';x='<p>Wait for the test to finish.</p>'}
+ else if(s.verdict==='ACTIVE'){a='Depends on the port';x='<p>If this port is meant to be used, this is normal.</p><p>If it is supposed to be blocked, the block is not working: the computer still accepts '+(open&&has(t.hid)?'drives and keyboards':open?'drives':'keyboards')+' here.</p>'}
+ else if(s.verdict==='ENUMERATES'){a='Depends on the port';x='<p>The port is not switched off, because the computer reacted. Something may be stopping it from using the device, such as a security setting or a missing driver.</p><p>If someone says this port is disabled, that is not the whole story.</p>'}
+ else if(!s.done){a='Cannot say';x='<p>The test was cut short. Run it again for the full time.</p>'}
+ else{a='Fits a blocked port';x='<p>This is what a switched-off port looks like. Before relying on it, check that the computer was on: a sleeping computer, a charger or a power bank looks the same.</p>'}
+ q.push(['so','Is this good or bad?',a,x]);
+ return q;
+}
+
+// Recorded events, retold in order: [time, who, words, meaning].
+function story(s,run){
+ var t=s.t,e=[],add=function(tm,who,words,mean){if(has(tm))e.push([tm,who,words,mean,e.length])};
+ add(0,'ev','Plugged in. The port gave electricity.','The tester has no battery. It only starts when the port powers it.');
+ add(t.bus,'pc','Something was plugged in.','The computer sent a reset signal down the cable (USB bus reset), '+s.resets+' in total.');
+ add(t.enm,'pc','Who are you?','The computer asked for the tester’s identity papers (USB device descriptors). This alone proves the port is not switched off.');
+ add(t.enm,'me','I am a USB drive and a keyboard.','The tester answers with its name and what it can do.');
+ add(t.cfg,'pc','All right, you can come in.','The computer selected the device configuration, so the tester is ready to use.');
+ add(t.msc,'pc','Let me see this drive.','The computer’s storage software sent its first command (SCSI).');
+ var r=[];if(s.boot)r.push('what kind of drive it is');if(s.dir)r.push('the list of files');if(s.file)r.push('the README file');if(s.eicar)r.push('the practice virus');
+ add(t.read,'pc','Let me read what is on it.','From this moment it read '+s.sectors+' blocks of data'+(r.length?', covering: '+r.join(', '):'')+'.');
+ add(t.hid,'pc','I will listen to this keyboard.','The computer’s keyboard software attached to the tester (HID driver).');
+ add(t.typed,'me','I finished typing '+s.keylen+' harmless letters.','The computer collected '+s.keys+' of '+s.keylen+'. Only letters and digits, never Enter.');
+ add(t.write,'pc','I am writing something on the drive.',s.writes+' write'+(s.writes===1?'':'s')+'. This can be ordinary housekeeping by the computer.');
+ add(t.av,'pc','This file looks dangerous. I am removing it.','The practice virus was deleted from the drive.');
+ add(t.susp,'pc','Go to sleep for now.','The computer paused the device to save power (USB suspend).');
+ if(s.done)add(s.win,'ev','The '+Math.round(s.win/1000)+'-second test ended.','The tester keeps listening, so anything later is also recorded.');
+ e.sort(function(a,b){return a[0]-b[0]||a[4]-b[4]});
+ if(!run&&!s.done)e.push([null,'ev','Unplugged before the test ended.','Last record '+sec(s.last)+' after plugging in.']);
+ return e;
+}
+function missing(s){
+ var m=[],t=s.t;
+ if(!has(t.enm))m.push('ask what the tester is');
+ if(!has(t.cfg))m.push('let it in');
+ if(!has(t.msc))m.push('use it as a drive');
+ if(!has(t.hid))m.push('use it as a keyboard');
+ return m;
+}
+function fold(k,a,b,c){return '<details data-k="'+k+'"'+(c?' class="'+c+'"':'')+'><summary>'+a+'</summary><div class="body">'+b+'</div></details>'}
+function heroHtml(s,run,tag,bar){
+ var j=judge(s,run),w=when(s);
+ return '<section class="hero '+j.k+'">'+door(j.k,j.k==='calm'&&run?'knock':'')
+ +'<p class="where">'+esc(name(s))+(w?'<br>'+esc(w):'')+'</p><h1>'+j.h+'</h1><p>'+j.p+'</p>'
+ +(bar?'<div class="bar"><i></i></div>':'')+'<span class="tag">'+tag+'</span></section>';
+}
+function bodyHtml(s,run){
+ var o='<h2>What does it mean?</h2>';
+ questions(s,run).forEach(function(q){o+=fold(q[0],'<span class="q">'+q[1]+'<span class="a">'+q[2]+'</span></span>',q[3])});
+ o+='<h2>What happened</h2><p class="small">The test, retold as a conversation. Tap a line to see what it really was.</p>';
+ if(!run)o+='<button class="btn alt" data-act="replay">Replay it step by step</button>';
+ o+='<div class="story">';
+ story(s,run).forEach(function(e){
+  var who=e[1]==='pc'?'Computer':e[1]==='me'?'Tester':'';
+  o+=fold('e'+e[1]+e[2],(who?'<b>'+who+' · '+sec(e[0])+'</b>':'')+e[2],e[3],'say '+e[1])});
+ o+='</div>';
+ var m=run?[]:missing(s);
+ if(m.length)o+='<p class="small">The computer did not: '+m.join(', ')+'.</p>';
+ var d=s.desc,f=function(x){return has(x)?sec(x):'–'},row=function(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'};
+ o+=fold('num','<span class="q">Numbers for engineers</span>','<table>'+row('Verdict',s.verdict)+row('Session',s.n)
+ +row('Window',Math.round(s.win/1000)+' s '+(s.done?'complete':run?'running':'INCOMPLETE'))
+ +row('First bus reset',f(t0(s,'bus'))+' ('+s.resets+')')+row('Enumeration',f(t0(s,'enm')))+row('Configured',f(t0(s,'cfg')))
+ +row('Mass storage (SCSI)',f(t0(s,'msc')))+row('First read',f(t0(s,'read')))+row('Sectors read',s.sectors)
+ +row('Host writes',s.writes)+row('EICAR removed',f(t0(s,'av')))+row('Keyboard (HID)',f(t0(s,'hid')))
+ +row('Marker keys',s.keys+' of '+s.keylen)+row('HID reports',s.reports)+row('Suspends',s.susp)
+ +row('Descriptors: device / config / string / qualifier / HID',d.join(' / '))+row('Firmware',esc(s.fw))+'</table>');
+ return o;
+}
+function t0(s,k){return s.t[k]}
+
+// Replace content but keep whatever the reader had opened.
+function put(el,html){
+ var open={};
+ el.querySelectorAll('details[open]').forEach(function(d){open[d.dataset.k]=1});
+ el.innerHTML=html;
+ el.querySelectorAll('details').forEach(function(d){if(open[d.dataset.k])d.open=true});
+}
+function stopReplay(){timers.forEach(clearTimeout);timers=[];replaying=0}
+function replay(btn){
+ stopReplay();
+ var box=btn.parentNode.querySelector('.story'),items=[].slice.call(box.children);
+ items.forEach(function(x){x.classList.add('hide');x.classList.remove('pop')});
+ replaying=1;btn.textContent='Start again';
+ btn.scrollIntoView({block:'start',behavior:'smooth'});
+ items.forEach(function(x,i){timers.push(setTimeout(function(){
+  x.classList.remove('hide');x.classList.add('pop');
+  if(i===items.length-1){replaying=0;btn.textContent='Replay it step by step'}
+ },500+i*1300))});
+}
+
+function drawLive(){
+ var off=lastOk===0;
+ if(off||opened!==null)return;
+ var s=L.s,html='';
+ if(L.mode==='laptop'||!s){
+  html='<section class="hero">'+door('stop')+'<h1>Connected to a laptop</h1><p>No port is being tested. Saved tests are below.</p></section>';
+ }else{
+  var run=!s.done,left=Math.max(0,Math.ceil((s.win-L.now)/1000));
+  var tag=L.fault?'NOT SAVED. Write this result down.':run?'<span id="left">'+left+'</span> s left. Keep it plugged in':L.saved?'Saved. Safe to unplug':'Saving… keep it plugged in';
+  html=heroHtml(s,run,tag,run)+bodyHtml(s,run);
+ }
+ // Redraw only when something really changed; the countdown is updated alone.
+ var key=JSON.stringify([L.mode,L.saved,L.fault,L.av,s&&Object.assign({},s,{last:0})]);
+ if(key!==sig&&!replaying){sig=key;put($('live'),html)}
+ if(s&&!s.done){
+  var n=$('left'),b=document.querySelector('#live .bar i');
+  if(n)n.textContent=Math.max(0,Math.ceil((s.win-L.now)/1000));
+  if(b)b.style.width=Math.min(100,L.now/s.win*100)+'%';
+ }
+}
+function drawPast(){
+ if(opened!==null)return;
+ var cur=L&&L.mode==='test'&&L.s?L.s.n:-1;
+ var list=past.filter(function(s){return s.n!==cur}).reverse();
+ var o='<h2>Earlier tests</h2>';
+ if(!list.length){put($('past'),o+'<p class="small">None saved yet.</p>');return}
+ var c={},kind=function(s){return s.bad?'Unreadable':judge(s,false).short};
+ list.forEach(function(s){var k=kind(s);c[k]=(c[k]||0)+1});
+ if(filter&&!c[filter])filter='';
+ o+='<div class="chips"><button data-f="" aria-pressed="'+!filter+'">All '+list.length+'</button>';
+ Object.keys(c).forEach(function(k){o+='<button data-f="'+k+'" aria-pressed="'+(filter===k)+'">'+k+' '+c[k]+'</button>'});
+ o+='</div>';
+ list.forEach(function(s){
+  if(filter&&kind(s)!==filter)return;
+  if(s.bad){o+='<div class="row"><span><strong>Test '+s.n+'</strong><span class="small">Could not be read</span></span></div>';return}
+  var j=judge(s,false);
+  o+='<button class="row '+j.k+'" data-n="'+s.n+'">'+door(j.k)+'<span><strong>'+esc(name(s))+'</strong>'+j.short
+  +(has(s.t.av)?' · virus removed':'')+'<br><span class="small">'+(esc(when(s))||'date not known')+(s.label?' · no. '+s.n:'')+'</span></span></button>';
+ });
+ put($('past'),o);
+}
+function show(n){
+ var s=past.filter(function(x){return x.n===n&&!x.bad})[0];
+ if(n!==null&&!s)return;
+ stopReplay();opened=n;
+ $('view').hidden=n===null;$('live').hidden=$('past').hidden=$('foot').hidden=n!==null;
+ if(s)$('view').innerHTML='<button class="btn alt" data-act="back">← Back</button>'
+  +heroHtml(s,false,s.done?'Full test':'Cut short',false)+bodyHtml(s,false);
+ else{$('view').innerHTML='';sig='';if(L)drawLive();drawPast()}
+ scrollTo(0,0);
+}
+document.addEventListener('click',function(ev){
+ var b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.n){history.pushState({n:+b.dataset.n},'');show(+b.dataset.n)}
+ else if('f' in b.dataset){filter=b.dataset.f;drawPast()}
+ else if(b.dataset.act==='back')history.back();
+ else if(b.dataset.act==='replay')replay(b);
+});
+addEventListener('popstate',function(e){show(e.state&&e.state.n?e.state.n:null)});
+
+async function get(u,ms){
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);
+ try{var r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw 0;return await r.json()}
+ finally{clearTimeout(t)}
+}
+async function tick(){
+ var net=$('net');
+ try{
+  // Tells the board the real time: it has no clock of its own.
+  var l=await get('/live?e='+Math.floor(Date.now()/1000)+'&z='+(-new Date().getTimezoneOffset()),4000);
+  if(L&&l.now<L.now)pastKey=''; // the tester was re-plugged
+  L=l;lastOk=Date.now();noAv=!l.av;
+  net.className='';net.textContent='Connected to STING';
+  drawLive();
+  var k=[l.count,l.next,l.mode,l.saved].join();
+  if(k!==pastKey){past=await get('/sessions',15000);pastKey=k;drawPast()}
+ }catch(e){
+  // Network trouble only counts once /live itself has stopped answering.
+  if(Date.now()-lastOk>3000){net.className='off';
+   net.textContent=lastOk?'Not connected. Showing the last result.':'Cannot reach the tester. Join the WiFi called STING.'}
+ }
+ setTimeout(tick,1000);
+}
+if(history.state)history.replaceState(null,'');
+tick();
+</script>
+</body>
+</html>

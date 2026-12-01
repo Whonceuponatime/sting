@@ -64,11 +64,21 @@ void session_set_wallclock(uint32_t epoch, int16_t tz_off_min)
 }
 
 // Build the current session from the live observations, so the WiFi live read
-// shows exactly what the UART report would. Returns false in CLI/laptop mode,
+// shows the same facts the UART report would. Returns false in CLI/laptop mode,
 // where there is no port test in progress.
-bool session_live_snapshot(session_rec_t *out)
+bool session_live_snapshot(session_rec_t *out, bool *saved, bool *fault)
 {
-    if (s_cli_mode) {
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    bool cli = s_cli_mode;
+    bool recorded = s_recorded;
+    session_rec_t stored = s_rec;
+    uint32_t epoch = s_boot_epoch;
+    int16_t tz = s_tz_off_min;
+    *fault = s_store_fault;
+    xSemaphoreGive(s_mutex);
+
+    *saved = recorded && stored.window_done;
+    if (cli) {
         return false;
     }
     uint32_t now = probe_now_ms();
@@ -78,11 +88,16 @@ bool session_live_snapshot(session_rec_t *out)
     out->window_done = now >= OBSERVE_WINDOW_MS;
     out->window_ms = OBSERVE_WINDOW_MS;
     out->t_saved = now;
-    out->epoch_base = s_boot_epoch;
-    out->tz_off_min = s_tz_off_min;
-    out->number = store_next_number(); // provisional number
+    out->epoch_base = epoch;
+    out->tz_off_min = tz;
     strlcpy(out->fw, STING_VERSION, sizeof(out->fw));
-    store_get_label(out->label, sizeof(out->label));
+    if (recorded) {
+        out->number = stored.number;
+        memcpy(out->label, stored.label, sizeof(out->label));
+    } else {
+        out->number = store_next_number(); // provisional until first saved
+        store_get_label(out->label, sizeof(out->label));
+    }
     probe_snapshot(&out->obs, NULL, NULL);
     return true;
 }
