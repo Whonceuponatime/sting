@@ -247,7 +247,10 @@ how deeply the host inspected the volume:
 - **Boot sector only** - the host merely identified the disk.
 - **Directory sector** - the host read the file listing.
 - **File sector** - the host read a file's contents. This is direct evidence
-  that **file exchange is possible** on the port, and it is how a host that
+  that **files cross the port at system level**. The tester sees the host
+  system, not its screen: a host can read every file and still ask a person
+  for permission before showing them (Android does). That prompt is a user
+  setting, not a logical block, and it is how a host that
   auto-inspects inserted media (AutoPlay / autorun-style behaviour) reveals
   itself.
 
@@ -277,8 +280,8 @@ and on the WiFi page, without opening anything on the host:
   antivirus *quarantines* `EICAR.COM` it actually removes the directory entry;
   the board sees the entry disappear and reports a prominent
   `*** ANTIVIRUS QUARANTINE ***` result - definitive evidence the host's AV
-  found and removed it. (Windows also writes volume metadata such as
-  `System Volume Information`, so writes that do not remove EICAR are reported
+  found and removed it. (Operating systems also write their own housekeeping,
+  such as Android's `LOST.DIR` or Windows' `System Volume Information`, so writes that do not remove EICAR are reported
   as plain writes, not antivirus.) Nothing is saved to flash; the volume is
   regenerated with EICAR present on the next boot.
 

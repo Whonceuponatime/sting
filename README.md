@@ -84,8 +84,9 @@ tester cannot log a session it never booted for.
    capacity, sector reads. The report records *which* sectors the host read,
    so it distinguishes a host that merely identified the disk (boot sector
    only) from one that read the directory listing and the file contents. A
-   host that reads the file sector has demonstrated that file exchange is
-   possible on that port; a host that reads the volume on insertion
+   host that reads the file sector has shown that files cross the port at
+   system level, even if its screen then asks a person for permission (as
+   Android does): that prompt is not a logical block; a host that reads the volume on insertion
    (AutoPlay / autorun-style behaviour) shows up here too. The tester never
    initiates a transfer: every sector counted was requested by the host.
 6. **Keyboard (HID)** - the host's keyboard driver attaches. The tester then
@@ -140,7 +141,9 @@ Layout of one session (values illustrative):
   5 mass storage  YES  t+0.902 s    first SCSI command from the host
                     inquiry: yes | capacity read: yes (t+0.950 s) | sectors read: 37 (first t+1.020 s)
                     sectors accessed: 0=boot, 1=FAT, 2=dir, 3=file
-                    host access reached: file contents - the host read a file off the volume (file exchange is possible on this port)
+                    host access reached: file contents - the host system read a file off the volume (files cross this port)
+                    note: this is the host system's own access. A screen prompt (as on Android) can still
+                    hide the files from a person; the tester cannot see that, and it is not a logical block.
   6 keyboard      YES  t+0.800 s    host keyboard (HID) driver attached
                     report descriptor fetched: yes | LED state written by host: yes | input reports collected: 25
                     marker: 12 of 12 keys typed (done t+2.900 s)
@@ -179,7 +182,8 @@ the host:
   `*** ANTIVIRUS QUARANTINE ***` line: definitive evidence the host's AV caught
   and removed it, and
 - otherwise, any other **writes** to the volume (reported factually, since the
-  OS also writes metadata such as `System Volume Information`).
+  OS writes its own housekeeping, such as `System Volume Information` on Windows
+  or `LOST.DIR` on Android).
 
 This passive detection only works if the host scans **automatically** on
 insertion/access. If the host only scans when a file is opened, nothing is

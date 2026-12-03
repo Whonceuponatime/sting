@@ -176,6 +176,10 @@ Power:'M13 3L5 14h6l-1 7 8-11h-6z',Signal:'M3 12h4l3-7 4 14 3-7h4','Asked who':'
 function icon(n,c){return '<span class="ic '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICON[n]+'"/></svg></span>'}
 function ink(c,x){return '<b class="k-'+c+'">'+x+'</b>'}
 
+// Seen on real hardware: an Android tablet read every file while its screen
+// offered the user nothing. The tester sees the system, not the screen.
+var SCREEN=' Its screen may still ask a person for permission before showing them, as Android tablets do. The tester cannot see the screen. That prompt is not a block: the data has already crossed the port.';
+
 // Seen on real hardware: some antivirus reacts only when the file is opened.
 var AV=' Many antivirus programs react only when a person opens the file. To check, and only if you are allowed to, open EICAR.COM on the drive and look for a warning on the computer’s screen.';
 
@@ -207,8 +211,8 @@ function questions(s,run){
  var t=s.t,q=[],no=run?'Not so far':'No sign of it',open=has(t.msc),contents=s.file||s.eicar;
  var a,x,c,off=run||!s.done?'none':'good';
  if(!open){a=no;x='During this test the computer did not treat the tester as a USB drive.'}
- else if(contents){a='Yes, it opened a file';x='The computer read the contents of a file on the tester. Files can move through this port.'}
- else if(s.dir){a='Yes, it saw the file list';x='The computer looked at the list of files but did not read what is inside them.'}
+ else if(contents){a='Yes, its system read the files';x='The computer’s own software read a file on the tester, so files cross this port.'+SCREEN}
+ else if(s.dir){a='Yes, its system saw the files';x='The computer’s own software read the list of files, but not what is inside them.'+SCREEN}
  else if(s.boot){a='It recognised the drive';x='The computer recognised a USB drive, but did not look at the list of files.'}
  else if(has(t.read)){a='Yes, it read some data';x='The computer read data from the drive, but not the file list or the README file.'}
  else{a='It noticed the drive';x='The computer started talking to the drive but read nothing from it.'}
@@ -253,7 +257,7 @@ function story(s,run){
  add(t.read,'pc','Let me read what is on it.','From this moment it read '+s.sectors+' blocks of data'+(r.length?', covering: '+r.join(', '):'')+'.','bad');
  add(t.hid,'pc','I will listen to this keyboard.','The computer’s keyboard software attached to the tester (HID driver).','bad');
  add(t.typed,'me','I finished typing '+s.keylen+' harmless letters.','The computer collected '+s.keys+' of '+s.keylen+'. Only letters and digits, never Enter.','bad');
- add(t.write,'pc','I am writing something on the drive.',s.writes+' write'+(s.writes===1?'':'s')+'. This can be ordinary housekeeping by the computer.','warn');
+ add(t.write,'pc','I am writing something on the drive.',s.writes+' write'+(s.writes===1?'':'s')+' by the computer’s own software, usually housekeeping such as Windows’ System Volume Information or Android’s LOST.DIR folder. Not a person saving a file.','warn');
  add(t.av,'pc','This file looks dangerous. I am removing it.','The practice virus was deleted from the drive.','good');
  add(t.susp,'pc','Go to sleep for now.','The computer paused the device to save power (USB suspend).');
  if(s.done)add(s.win,'ev','The '+Math.round(s.win/1000)+'-second test ended.','The tester keeps listening, so anything later is also recorded.');

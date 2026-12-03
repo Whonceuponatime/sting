@@ -93,8 +93,8 @@ static void print_stage(int index, const char *name, uint32_t t_ms, const char *
 // What the host's sector reads reveal about its access to the volume. A host
 // that only reads the boot sector merely identified the disk; one that reads
 // the root directory listed the files; one that then reads the file sector
-// pulled a file's contents. The last is direct evidence that file exchange is
-// possible on this port, and is how a host inspecting the volume on insertion
+// pulled a file's contents. The last is direct evidence that files cross this
+// port at system level (whatever the host's screen then shows a person), and is how a host inspecting the volume on insertion
 // (AutoPlay / autorun-style behaviour) shows up.
 static void print_read_detail(const observation_t *o)
 {
@@ -124,10 +124,15 @@ static void print_read_detail(const observation_t *o)
 
     emit("%20shost access reached: ", "");
     if (file) {
-        emit("file contents - the host read a file off the volume "
-             "(file exchange is possible on this port)\n");
+        emit("file contents - the host system read a file off the volume (files cross this port)\n");
+        emit("%20snote: this is the host system's own access. A screen prompt (as on Android) can still\n"
+             "%20shide the files from a person; the tester cannot see that, and it is not a logical block.\n",
+             "", "");
     } else if (dir) {
-        emit("file listing - the host read the directory but not the file contents\n");
+        emit("file listing - the host system read the directory but not the file contents\n");
+        emit("%20snote: this is the host system's own access. A screen prompt (as on Android) can still\n"
+             "%20shide the files from a person; the tester cannot see that, and it is not a logical block.\n",
+             "", "");
     } else if (boot) {
         emit("volume identification only - the host read the boot sector, no directory or file\n");
     } else {
@@ -219,15 +224,15 @@ static void render_session(const session_rec_t *r)
             emit("%20s*** ANTIVIRUS QUARANTINE: the host DELETED the EICAR file from the volume "
                  "at %s ***\n", "", fmt_time(o->t_eicar_removed, tb));
         } else if (o->msc_write_attempts > 0) {
-            emit("%20shost writes to the volume: %u, first %s\n",
+            emit("%20shost system writes to the volume: %u, first %s\n",
                  "", (unsigned)o->msc_write_attempts, fmt_time(o->t_msc_write, tb));
             bool eicar = o->msc_lba_read_mask & (1u << FAKE_DISK_LBA_EICAR);
             if (eicar) {
-                emit("%20s  -> host read EICAR and then wrote to the volume: possible antivirus "
-                     "activity (EICAR entry still present)\n", "");
+                emit("%20s  -> EICAR read, then writes, EICAR still present: antivirus or the system's\n"
+                     "%20s     own housekeeping - not proven either way\n", "", "");
             } else {
-                emit("%20s  -> likely the OS writing volume metadata (System Volume Information, etc.)\n",
-                     "");
+                emit("%20s  -> likely the system's own housekeeping (Windows: System Volume Information,\n"
+                     "%20s     Android: LOST.DIR), not a person saving a file\n", "", "");
             }
         }
     }

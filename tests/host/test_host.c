@@ -256,6 +256,13 @@ int main(int argc, char **argv)
     size_t text_len = report_session_to_buf(&active, text, sizeof(text));
     CHECK(text_len < 2048);
     CHECK(strstr(text, "VERDICT: ACTIVE") != NULL);
+    // Longest case: EICAR read and writes seen, but EICAR not deleted.
+    session_rec_t longest = active;
+    longest.obs.t_eicar_removed = T_NONE;
+    strcpy(longest.label, "0123456789012345678901234567890");
+    text_len = report_session_to_buf(&longest, text, sizeof(text));
+    CHECK(text_len < 2048);
+    CHECK(strstr(text, "not proven either way") != NULL);
 
     // JSON for the web page: escaped, null for unreached stages, never cut.
     static char json[2048];
